@@ -191,3 +191,34 @@ export function pretty(s: string) {
     )
     .join("");
 }
+
+const PREFIX = /\b(mono|di|tri|tetra|penta|hexa|hepta|octa|nona|deca)/;
+/** Explain the most likely naming mistake instead of only marking an answer wrong. */
+export function diagnoseName(answer: string, correct: string): string | null {
+  const a = answer.toLowerCase().replace(/\s+/g, " ").trim(),
+    c = correct.toLowerCase();
+  if (a === c) return null;
+  const romanC = c.match(/\(([ivx]+)\)/)?.[1],
+    romanA = a.match(/\(\s*([ivx]+)\s*\)/)?.[1];
+  if (romanC && !romanA)
+    return "This metal can form more than one ion, so the name needs a Roman numeral for its charge.";
+  if (romanC && romanA && romanA !== romanC)
+    return "Check the metal’s charge: work it out from the total negative charge of the anions.";
+  if (!romanC && romanA) return "This metal has only one common charge, so no Roman numeral is used.";
+  const prefC = PREFIX.test(c),
+    prefA = PREFIX.test(a);
+  if (!prefC && prefA) return "Ionic names don’t use counting prefixes; the charges fix the ratio.";
+  if (prefC && !prefA) return "This is a molecular compound, so use prefixes to count the atoms.";
+  if (c.endsWith("ide") && !a.endsWith("ide")) return "The second part of the name should end in -ide.";
+  return null;
+}
+
+/**
+ * The bond type the app shows for a pair. Same as classifyBond, except that
+ * metal + nonmetal pairs in the ΔEN gray zone are shown as ionic (with the
+ * gray-zone note), because compounds such as NaH, Na₂S and Na₃P are ionic solids.
+ */
+export function appBond(a: Element, b: Element) {
+  const r = classifyBond(a, b);
+  return r.grayZone ? { ...r, kind: "ionic" as const } : r;
+}

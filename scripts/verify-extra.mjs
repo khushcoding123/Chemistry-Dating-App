@@ -16,7 +16,7 @@ await t.locator(".swipecard").scrollIntoViewIfNeeded();
 const card = await t.locator(".swipecard").boundingBox();
 const name0 = await t.locator(".cardlayer .profile h2").first().textContent();
 const cdp = await ctx.newCDPSession(t);
-const y = card.y + 120, x0 = card.x + card.width / 2;
+const y = card.y + Math.min(card.height / 2, 420), x0 = card.x + card.width / 2;
 await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: x0, y, id: 1 }] });
 for (let i = 1; i <= 12; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x0 + i * 20, y, id: 1 }] }); await t.waitForTimeout(16); }
 await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });

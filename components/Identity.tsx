@@ -3,7 +3,7 @@ import { chapters } from "@/data/chapters";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { HeroDeck, ChapterList } from "./Home";
-import { Rings } from "./Valence";
+import { HeroMolecule } from "./Models3D";
 export function Formula({ f, spoken }: { f: string; spoken?: string }) {
   return (
     <span aria-label={spoken ?? pretty(f)}>
@@ -197,14 +197,15 @@ export function Home() {
           </div>
         </div>
         <div className="homeplate">
-          <Rings
-            kind="covalent"
-            labels={["H", "Cl"]}
-            className="heroRings"
-            title="Hydrogen and chlorine drawn as two overlapping rings that share one pair of electrons"
+          <HeroMolecule
+            fallback={
+              <span className="v3big heroformula">
+                <Formula f="H2O" spoken="water" />
+              </span>
+            }
           />
           <p className="platecaption">
-            H + Cl: two outer shells overlap and share one pair.
+            Water: oxygen shares one pair with each of two hydrogens. Drag to turn the 3D model.
           </p>
         </div>
       </section>

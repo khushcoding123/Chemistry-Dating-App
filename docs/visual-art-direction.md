@@ -79,3 +79,14 @@ The same geometry is the brand mark, the Discover pair, the chapter plates, the 
 - Bricolage Grotesque at 75% width for display, Plus Jakarta Sans for reading.
 - Circles reserved for atoms, pills for actions.
 - Plates and panels square-cornered; only physical profile cards keep a radius.
+
+## Pass 4: science and 3D references (opened 2026-12-12, headless Chromium, 1440×900)
+
+| Reference | What was actually seen | Principle applied |
+|---|---|---|
+| PhET *Molecule Shapes* (phet.colorado.edu) | Black title screen with two choices, "Model" (A with two Xs) and "Real Molecules" (bent H₂O). Simple lit spheres with large letter labels. | Separate the idealized model from the real molecule, and say so. Our captions name what each representation is *not*: schematic lone pairs, no electron tracks. Label atoms with large, legible letters. |
+| MolView (molview.org, CID 962 water) | A "new MolView" modal over a sketcher toolbar and a 3D pane. Dense, tool-first UI aimed at experts. | What *not* to copy: a research toolbar. This confirmed cutting our viewer chrome to drag, keyboard and Reset. |
+| RSC Periodic Table (periodic-table.rsc.org) | A colour-blocked table with temperature, classification, group, block and period filters, plus a cookie dialog. | Colour by family, consistently. Our metal, nonmetal, metalloid and noble-gas colours match across cards, rings, match discs and the face-off. |
+| Bruno Simon (bruno-simon.com) | Only the loading state was captured: a glowing ring on a dark grid. The 3D world never loaded headlessly. | Not used as evidence beyond "a single bold 3D gesture". It was not inspected interactively. |
+| Rocani *Outreach* (rocani.studio) | A phone mock-up on dark rocks, its screen showing concentric orbit rings. Monochrome photography with one accent. | One object, staged and lit, carries the page. It inspired the match "morph": the two rings become one lit model on the plate instead of sitting in a separate panel. |
+| PubChem (pubchem.ncbi.nlm.nih.gov/compound/Water) | **Not inspected.** It served a reCAPTCHA check, which was not bypassed. | No PubChem coordinates were used. Geometries come from standard experimental values; see `3d-architecture.md`. |

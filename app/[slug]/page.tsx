@@ -40,13 +40,21 @@ export default async function Page({ params }: Props) {
       return (
         <div className="printedition">
           <div className="pagehead printcover">
-            <small className="eyebrow">Honors chemistry field guide</small>
+            <small className="eyebrow">Teacher’s edition</small>
             <h1>Chemistry Match</h1>
             <p>Everyone’s just looking for a full shell.</p>
             <p className="printauthor">
               Khush Kothari · Chemical Bonding Project
             </p>
             <PrintButton />
+            <nav className="teacherdesk controlonly" aria-label="Teacher’s desk">
+              <p>
+                Everything the rubric asks for, on one page. Sources and the
+                self-evaluation also have their own pages:
+              </p>
+              <a href="/sources/">Sources</a>
+              <a href="/rubric/">Self-evaluation rubric</a>
+            </nav>
           </div>
           {chapters.map((c, i) => (
             <Chapter key={c.slug} num={i} print />

@@ -53,11 +53,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, []);
   const chapterIndex = chapters.findIndex((c) => c.slug === path);
   const close = () => menu.current?.close();
-  const projectLinks: [string, string][] = [
-    ["success-stories", "Success Stories"],
-    ["sources", "Sources"],
-    ["rubric", "Self-evaluation"],
-  ];
+  const projectLinks: [string, string][] = [["success-stories", "Couples Who Made It"]];
   const tools = (
     <div className="masttools">
       <button
@@ -70,11 +66,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
           setPanel(!grader);
         }}
       >
-        <Eye size={16} aria-hidden="true" /> <span>Grader mode</span>
+        <Eye size={16} aria-hidden="true" /> <span>Show rubric evidence</span>
         <i className={grader ? "on" : ""} />
       </button>
-      <Link href="/print" className="printlink" aria-label="Print edition">
-        <Printer size={18} aria-hidden="true" />
+      <Link href="/print" className="teacherlink">
+        <Printer size={16} aria-hidden="true" /> Teacher’s edition
       </Link>
     </div>
   );
@@ -110,6 +106,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <span className="atomtip">
                   <span className="visually-hidden">Chapter {i}: </span>
                   {c.formal}
+                  <small aria-hidden="true">{c.title}</small>
                   {vis.includes(c.slug) && (
                     <span className="visually-hidden">, opened</span>
                   )}
@@ -164,8 +161,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     {i}
                   </span>
                   <span>
-                    <b>{c.formal}</b>
-                    <small>{c.title}</small>
+                    <b>{c.title}</b>
+                    <small>{c.formal}</small>
                   </span>
                   {vis.includes(c.slug) && <Check size={15} aria-label="Opened" />}
                 </Link>
@@ -178,7 +175,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        {tools}
       </dialog>
       <main
         id="main"
@@ -189,15 +185,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </main>
       <footer className="sitefoot">
         <Brand />
-        <nav aria-label="Project">
+        <nav aria-label="More">
+          <Link href="/discover" aria-current={path === "discover" ? "page" : undefined}>Discover</Link>
           {projectLinks.map(([slug, label]) => (
             <Link key={slug} href={"/" + slug} aria-current={path === slug ? "page" : undefined}>
               {label}
             </Link>
           ))}
-          <Link href="/print">Print edition</Link>
         </nav>
-        {tools}
+        <div className="forteacher" aria-label="For the teacher" role="group">
+          <span>For the teacher</span>
+          {tools}
+        </div>
         <p className="footmeta">An honors chemistry project on chemical bonding.</p>
       </footer>
       {grader && (

@@ -51,3 +51,22 @@ Pass 2 removed surface tells. Next to the 20 sites actually opened (`visual-art-
 - Pills used for many kinds of control.
 - The bold "claim because…" bullet pattern.
 - No authored illustration or character.
+
+---
+
+# Pass 4: dating-first, 3D, independent review rounds
+
+Independent reviewers A–D saw only screenshots. These are the generic or broken patterns they found and what changed.
+
+| # | Finding | Status |
+|---|---|---|
+| 26 | The match reveal was a static pair of discs, and some pairs ended in an empty "more than one possibility" panel. | Fixed: the rings now morph into the compound's 3D model in place; each reveal states what the pair makes, a real alternative (FeCl₂ and FeCl₃, B₄C) or a suggested famous pair. |
+| 27 | A six-button 3D toolbar was repeated everywhere. | Fixed: drag, scroll or pinch plus a keyboard-operable stage; only Reset, Pause and the style toggle remain visible. |
+| 28 | The NaCl and Cu lattices were unreadable jumbles. | Fixed: narrow field of view, isometric view, a cell outline; NaCl is a 3×3×3 block that opens with one ion and its six neighbours highlighted; Cu is 2×2×2 with a visible electron sea. |
+| 29 | Ion colours flipped between 2D and 3D, and yellow meant two different things. | Fixed: ions use the app's amber (cation) and blue (anion); the electron sea is pale blue; lone pairs stay yellow. |
+| 30 | A decorative single-atom 3D model sat in Discover's left column. | Replaced with a live ΔEN bond preview once a first partner is chosen. |
+| 31 | The prediction step was a bare quiz form. | Partly fixed: it now shows a face-off of both elements with valence electrons and attraction scores. The choices are still a 2×2 grid. |
+| 32 | Teacher tools (Sources, Rubric, Print) were in the consumer navigation. | Fixed: they are now one quiet "For the teacher" group in the footer. Reviewers still see "Show rubric evidence" there as fiction-breaking. |
+| 33 | The sub-nav progress line ran through the labels so they looked struck through, and the rail clipped headings. | Fixed: the rail is one compact line, the connector line is gone, and anchors scroll clear of the sticky chrome. |
+| 34 | Every chapter uses the same skeleton with a different hue. | **Not fixed.** See `ui-final-review.md`. |
+| 35 | No character or illustration voice for the elements. | **Not fixed.** It needs bespoke illustration. |

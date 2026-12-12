@@ -1,7 +1,7 @@
 export const chapters = [
   {
     slug: "how-it-works",
-    title: "How the App Works",
+    title: "What I’m Looking For",
     formal: "Octet Rule",
     intro:
       "Meet the elements and find out what a full outer shell has to do with stability.",
@@ -10,7 +10,7 @@ export const chapters = [
   },
   {
     slug: "ionic",
-    title: "The Giver & The Taker",
+    title: "Opposites Attract",
     formal: "Ionic Bonding",
     intro:
       "Follow one electron from sodium to chlorine, then zoom out to see the crystal it helps build.",
@@ -19,7 +19,7 @@ export const chapters = [
   },
   {
     slug: "covalent",
-    title: "We Share Everything",
+    title: "Sharing Is Caring",
     formal: "Covalent Bonding",
     intro:
       "Count the pairs that hold a molecule together. Some electrons stay close to home.",
@@ -37,7 +37,7 @@ export const chapters = [
   },
   {
     slug: "attraction",
-    title: "Attraction Score",
+    title: "Compatibility Lab",
     formal: "Electronegativity",
     intro: "Compare the pull two bonded atoms exert on their shared electrons.",
     motif: "δ−",
@@ -54,7 +54,7 @@ export const chapters = [
   },
 ];
 export const extras = [
-  ["success-stories", "Success Stories"],
+  ["success-stories", "Couples Who Made It"],
   ["sources", "Sources"],
   ["rubric", "Self-Evaluation"],
   ["print", "Print edition"],

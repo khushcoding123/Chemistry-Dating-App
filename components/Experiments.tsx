@@ -11,7 +11,7 @@ import {
   nameIonic,
   nameMolecular,
   element,
-} from "@/lib/chemistry";
+ diagnoseName } from "@/lib/chemistry";
 import { Formula } from "./Identity";
 const ionicModes = ["Solid", "Apply force", "Melt / dissolve"];
 const metalModes = ["Solid", "Hammer", "Connect battery", "Heat one side"];
@@ -288,8 +288,10 @@ export function NameBuilder() {
             e.preventDefault();
             F(
               normalized(answer) === normalized(quiz[q][1])
-                ? "Correct! " + quiz[q][1]
-                : "Try again. " + quiz[q][2],
+                ? "Correct: " + quiz[q][1] + "."
+                : "Not yet. " +
+                    (diagnoseName(answer, quiz[q][1]) ?? quiz[q][2]) +
+                    " Try again, or pick New formula to see another.",
             );
           }}
         >

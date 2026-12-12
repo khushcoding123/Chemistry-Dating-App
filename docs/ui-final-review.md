@@ -1,4 +1,142 @@
-# Final UI review (pass 3: creative direction overhaul)
+# Final UI review (pass 4: Chemistry Match master prompt)
+
+This pass follows `Chemistry_Match_Master_Prompt.md`, phases 1–7. Status labels:
+
+- **Implemented**: in the code.
+- **Tested**: checked automatically or by a capture.
+- **Observed**: seen in a screenshot.
+- **Proposed**: not built.
+- **Unverified**: not checked.
+
+Pass 3 is kept below as history.
+
+## Before and after
+- Before: `docs/screenshots/v5-before/`, a copy of the pass-3 build.
+- After: `docs/screenshots/v5/`, 12 routes × 7 widths, plus `review5/`, `review6/` and `review7/`, the sets the reviewers were given.
+- Screenshots are git-ignored.
+
+## What was implemented
+- **3D foundation:**
+  - `three` only, loaded on demand through `lib/scene3d.ts`.
+  - Render on demand (sleeps when idle and when offscreen).
+  - Lazy mount and dispose.
+  - Static fallback for print and when WebGL is missing; reduced motion respected.
+  - Keyboard-operable stage.
+  - See `docs/3d-architecture.md`.
+- **Models (data in `data/models.ts`, tested):**
+  - H₂O: bent, 104.5°, 0.958 Å.
+  - CO₂: linear.
+  - H₂, O₂, N₂, HCl, HF, CH₄, NH₃.
+  - Rock-salt lattices (NaCl, KCl, NaF, MgO, CaO) from real lattice constants.
+  - Cu fcc, a = 3.615 Å.
+  - Ion ratios for compounds without a modelled crystal, e.g. MgCl₂ is 1 Mg²⁺ : 2 Cl⁻, labelled "not a molecule".
+- **Discover (flagship):**
+  - The bond preview gives the ΔEN meter and likely bond once one partner is chosen.
+  - The prediction face-off appears every third pair.
+  - The rings morph into the compound's 3D model at the reveal.
+  - "What they make" shows one of three outcomes:
+    - an example;
+    - several possibilities (e.g. FeCl₂ and FeCl₃);
+    - no compound, with a suggested pair.
+  - Pairs that aren't textbook compounds get a real answer, e.g. B + C → boron carbide, B₄C.
+  - No compatibility percentages.
+  - Mobile has a sticky pair tray.
+- **One bond rule everywhere:** `appBond` (ΔEN 0.4 and 1.7; metal + nonmetal counts as ionic, and the borderline case is noted). Discover, profiles and the calculator all use it, and it is tested. Profiles explain the rule.
+- **Chapters:**
+  - Octet lab: predict lose or gain, then see the ion's shells.
+  - Ionic: NaCl crystal with neighbor picking, opening with one ion and its 6 neighbors highlighted, next to the 2D lattice.
+  - Covalent: molecule explorer opening on N₂, which matches the Lewis panel beside it.
+  - Metallic: Cu lattice with the electron sea.
+  - Chapter titles use dating names with the formal term alongside.
+- **Stories:** "Couples Who Made It", with models for NaCl, H₂O, CO₂, N₂ and Cu.
+- **Navigation:** teacher tools are moved into a quiet footer group; "Teacher's edition" leads to the print view.
+- **Naming quiz:** diagnoses the specific mistake (Roman numeral, prefix, -ide ending).
+
+## Independent review (fresh agents, screenshots only, no code access)
+Scores are out of 10. Each reviewer saw the build as it was at that point.
+
+| Area | A (r1) | B (r1) | C (r2) | D (r2) | E (final) |
+|---|---|---|---|---|---|
+| Home | 6 | 6 | 7 | 7 | 6 |
+| Discover | 5 | 5 | 6.5 | 6 | 7 |
+| Match reveal | 3 | 4 | 5 | 5 | 5 |
+| Chapters | 5 | 6 | 6 | 5 | 6 |
+| 3D models | 5 | 5 | 5 | 5 | 5 |
+| Stories | 4 | 3 | 4.5 | 4 | 4 |
+| Profile | 6 | 6 | 6.5 | 6 | 5 |
+
+**Fixed after reviews:**
+- **Science and consistency:**
+  - Na–S, Na–P and Na–H were misclassified.
+  - The Na⁺ panel showed 11 electrons.
+  - Profile and calculator classifications disagreed.
+  - NH₄⁺ was shown as "1".
+  - The home figure read as OH, not water.
+- **3D:**
+  - The H₂O formula wrapped vertically.
+  - The NaCl and Cu lattices were illegible.
+  - 2D and 3D used different ion colors.
+  - Yellow meant two things.
+  - The lone pairs were drawn in-plane and too small.
+  - The Lewis panel and the 3D model showed different molecules.
+- **Layout and polish:**
+  - The rail looked struck through.
+  - The home caption overlapped at 390.
+  - Mobile Discover hid the pair.
+  - Discover repeated the card in its left column.
+  - Spelling mixed US and UK forms.
+- **Reveals:** the B + C reveal dead-ended.
+- **Performance:** a render-loop bug froze the match screen.
+
+**Recurring criticisms not fixed:**
+- Every chapter uses one skeleton with a different hue; all five reviewers said so.
+- The elements have no characters or illustration.
+- The prediction step is still a 2×2 choice grid.
+- The match reveal has no full-screen choreography.
+- The 3D materials don't match the flat poster style.
+- Covalent is long (about 7,500px).
+- Names reads like a worksheet.
+- CaCO₃ has no model.
+- Hydrogen is white in 3D (CPK) and blue on its card.
+- Two reviewers think the rings motif resembles Raya's logo.
+- "Show rubric evidence" is still in the footer.
+
+All of these are **proposed**. Scores rose for Discover and the match reveal and stayed flat for 3D and stories. Reviewer E still found legibility problems in the lattices; some of the fixes that address them landed after E's screenshots were taken and have **not** been re-reviewed.
+
+## Tests and checks (final code)
+- **Tested:**
+  - vitest 72/72: chemistry, naming diagnosis, model geometry, lattice coordination (NaCl 6, Cu 12), ion ratios, shell sums, pair outcomes, `appBond`.
+  - tsc clean; `next build` static export OK.
+  - `scripts/shots.mjs --all`: 12 routes × 7 widths, no console errors and no horizontal overflow.
+  - `scripts/flow.mjs`: the Discover match and reset flow works; axe is clean on all 12 routes.
+  - `scripts/verify-extra.mjs`: touch-emulated swipe fills a slot, the reduced-motion match is visible, the keyboard focus outline is visible, and the print PDF is 29 pages.
+- **Lighthouse (static build, desktop headless, scores are performance/accessibility/best-practices):**
+
+  | Route | Scores | TBT |
+  |---|---|---|
+  | / | 100/100/100 | 20 ms |
+  | /discover | 100/100/100 | — |
+  | /covalent | 100/100/100 | — |
+  | /ionic | 100/100/100 | — |
+  | /metallic | 99/100/100 | — |
+  | /success-stories | 99/100/100 | — |
+
+  The home TBT was 460 ms before the hero WebGL load was deferred.
+
+## Rubric evidence
+See `docs/rubric-coverage.md`. No points are claimed for class time or self-evaluation. Sources and the rubric stay in the teacher view.
+
+## Limitations (unverified)
+- No physical phone (only Playwright device emulation and CDP touch).
+- No paper print (only a generated PDF).
+- No screen-reader session.
+- 3D was checked in headless Chromium with software GL only, not Safari or Firefox and not a real GPU.
+- Science references: PubChem was blocked by reCAPTCHA. Geometries use standard experimental values.
+
+---
+
+# History: pass 3
+
 
 Earlier passes are summarised at the end. This document describes the implementation as it stands now.
 

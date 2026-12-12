@@ -21,6 +21,7 @@ import { Avatar, ProfileCard, Meter, Formula } from "./Identity";
 import { Lewis } from "./Lewis";
 import { Lattice, HeatToggle, CrissCross, NameBuilder } from "./Experiments";
 import { Heatmap, Calculator } from "./Explore";
+import { OctetLab, MoleculeExplorer, SaltCrystal, CopperLattice } from "./Models3D";
 export function Table({
   headers,
   rows,
@@ -153,7 +154,7 @@ const workedNames = [
   ],
 ];
 /** Lessons whose visual is an interactive model get a full-width stage instead of a split row. */
-const stage = ["i4", "c6", "m2", "e2", "e3", "n1"];
+const stage = ["o3", "i4", "c5", "c6", "m2", "e2", "e3", "n1"];
 function Visual({ id, print }: { id: string; print: boolean }) {
   if (id.includes("-")) {
     const key = id.split("-")[1];
@@ -191,31 +192,7 @@ function Visual({ id, print }: { id: string; print: boolean }) {
         </Phone>
       );
     case "o3":
-      return (
-        <Phone title="Profile updates">
-          {[
-            ["Na", "Na⁺", "lost 1", "Ne"],
-            ["Cl", "Cl⁻", "gained 1", "Ar"],
-            ["Mg", "Mg²⁺", "lost 2", "Ne"],
-            ["O", "O²⁻", "gained 2", "Ne"],
-          ].map(([s, ion, change, noble]) => (
-            <div className="update" key={s}>
-              <Avatar symbol={s} />
-              <div>
-                <b>
-                  {s} → {ion}
-                </b>
-                <small>
-                  {element(s).config} · {change} e⁻
-                </small>
-                <small>
-                  {element(noble).config} · matches {noble} ✓
-                </small>
-              </div>
-            </div>
-          ))}
-        </Phone>
-      );
+      return <OctetLab print={print} />;
     case "i1":
     case "c1":
       return (
@@ -258,13 +235,19 @@ function Visual({ id, print }: { id: string; print: boolean }) {
         />
       );
     case "i4":
-      return <Lattice print={print} />;
+      return (
+        <div className="duo">
+          <SaltCrystal print={print} />
+          <Lattice print={print} />
+        </div>
+      );
     case "c3":
       return <Lewis id="h2o" compact check print={print} />;
     case "c4":
       return <Lewis id="co2" compact check print={print} />;
     case "c5":
       return (
+        <div className="duo">
         <Phone title="Relationship status">
           {[
             ["—", "Dating", "1 pair · single"],
@@ -281,24 +264,22 @@ function Visual({ id, print }: { id: string; print: boolean }) {
           ))}
           <Lewis id="n2" check print={print} />
         </Phone>
+        <MoleculeExplorer print={print} start="n2" />
+        </div>
       );
     case "c6":
       return <HeatToggle />;
     case "m1":
       return (
-        <Phone title="Copper group house">
-          <div className="groupavatars">
-            {Array.from({ length: 12 }, (_, i) => (
-              <Avatar symbol="Cu" key={i} />
-            ))}
-          </div>
+        <div className="stackviz">
+          <CopperLattice print={print} />
           <Chat
             messages={[
               "Cu|Room for another electron?",
               "Cu|The whole house shares them.",
             ]}
           />
-        </Phone>
+        </div>
       );
     case "m2":
       return <Lattice metal print={print} />;
@@ -404,7 +385,7 @@ function Supplement({ id, print }: { id: string; print: boolean }) {
             headers={["Ion", "Name", "Charge"]}
             rows={[...cations, ...anions]
               .filter((i) => i.poly)
-              .map((i) => [pretty(ionString(i)), i.name, String(i.charge)])}
+              .map((i) => [pretty(ionString(i)), i.name, (i.charge > 0 ? "+" : "−") + Math.abs(i.charge)])}
           />
         ) : (
           <Table
@@ -533,7 +514,7 @@ export function Chapter({
             href={next ? "/" + next.slug : "/success-stories"}
           >
             <span>{next ? "Next: chapter " + (num + 1) : "Next"}</span>
-            <b>{next?.title ?? "Success Stories"}</b>
+            <b>{next?.title ?? "Couples Who Made It"}</b>
             <ArrowRight size={40} aria-hidden="true" />
           </Link>
         </nav>

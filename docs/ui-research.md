@@ -39,3 +39,20 @@ Fetched with `gh api` (read-only, nothing executed or installed):
 - **axe-core / Lighthouse / Playwright**: run through the project's existing devDependencies (`scripts/flow.mjs`, `scripts/shots.mjs`, `scripts/verify-extra.mjs`). playwright-mcp was not installed; the project Playwright is equivalent for this use.
 
 Nothing was installed. All guidance was applied by hand.
+
+---
+
+# Pass 4: how the guidance was applied
+
+These are the skill and guideline sources installed in this environment. No new third-party scripts were installed; the only new dependency is `three`, which was reviewed first: MIT licence, no install scripts.
+
+- **frontend-design (Anthropic).** "Spend your boldness in one place" led to the match morph (rings become the lit compound) instead of adding 3D everywhere. The decorative Discover atom was cut.
+- **Emil Kowalski (motion).** Spring entrance for the morph (0.7s, low bounce). Motion is skippable: the reveal text is immediately available, and reduced motion swaps instantly. No auto-rotate under reduced motion.
+- **Vercel web interface guidelines.**
+  - Every control has a label.
+  - The 3D stage is keyboard operable: arrows rotate, + and − zoom, 0 resets.
+  - Focus moves to the match heading and back to the deck.
+  - No layout shift from lazy canvases (fixed aspect ratios).
+  - Home WebGL is deferred to the first interaction to protect blocking time.
+- **UI UX Pro Max / Impeccable (critique checklists).** Used as the question set for the reviewer prompts: template vs authored, concept legible without copy, generic components.
+- **Not used:** Humbleteam design-review. It isn't installed here, and no unreviewed repository was cloned.

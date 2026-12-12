@@ -121,8 +121,8 @@ export function Rings({ kind, labels, className, title, double }: Props) {
           <>
             <circle cx={140} cy={130} r={80} className="v-ring" />
             <circle cx={262} cy={130} r={112} className="v-ring" />
-            {dot(204, 110, "a", 9)}
-            {dot(204, 150, "b", 9)}
+            {dot(213, 116, "a", 9)}
+            {dot(213, 144, "b", 9)}
             <text x={110} y={130} className="v-label">
               {L[0] ?? "H"}
               <tspan className="v-charge" dy={-24}>

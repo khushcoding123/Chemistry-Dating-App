@@ -78,3 +78,19 @@ Starting point: the pass-2 site (screenshots preserved in `docs/screenshots/v3-b
 - One template for every chapter.
 
 Full table: `anti-ai-audit.md` (rows 17–25). Research: `visual-art-direction.md`.
+
+---
+
+# Pass 4 audit
+
+The baseline is the pass-3 build. Its screenshots are in `docs/screenshots/v5-before/`, captured at the same 7 widths as before. The pass-4 rendered baseline matched the reviewers' findings on 12 routes.
+
+| Priority | Finding | Outcome |
+|---|---|---|
+| P0 | No 3D, even though the assignment and brief ask for 3D models. Discover's payoff only *named* a bond type and never showed a compound. | Fixed. A three.js foundation, plus models in Discover, octet, ionic, covalent, metallic, stories and Home. |
+| P0 (found in pass 4) | The render loop doubled its frame count every frame (a 524k-render freeze on the match screen). | Fixed and documented in `3d-architecture.md`. |
+| P0 (found by reviewers) | Discover and the profiles labelled Na–S, Na–P and Na–H as polar covalent. The Na⁺ panel drew 11 electrons. | Fixed. `appBond` applies one rule everywhere (tested), and the ion panel stays hidden until the student predicts. |
+| P1 | The consumer navigation exposed Sources, Rubric and Print. Chapter labels were formal only. | Fixed with dating labels plus the formal terms. |
+| P1 | The name quiz only said "Try again". | Fixed. It now diagnoses the mistake (tested). |
+| P2 | The match H₂O formula wrapped vertically. The home caption overlapped at 390. Mobile Discover hid the pair. | Fixed. |
+| P2 | Covalent is still long (about 7,500px); Names still reads like a worksheet. | Open. |

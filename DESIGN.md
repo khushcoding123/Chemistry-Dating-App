@@ -95,6 +95,58 @@ Coordinates are integers with no runtime trigonometry, so server and client mark
 | Hover | Chapter plates fill with color (220ms), the next-chapter arrow moves 8px. Gated by `(hover: hover)`. |
 | Reduced motion | Ring and pair animations are off, transitions are off, and the match still renders. |
 
+## Navigation (pass 4)
+- Masthead: wordmark, the chapter chain (atoms 0–5, tooltip shows the real term first, then the dating label), a crimson Discover pill and a menu sheet.
+- The chapters use dating labels, and the formal chemistry term always stays visible next to them:
+  - What I'm Looking For (Octet Rule)
+  - Opposites Attract (Ionic)
+  - Sharing Is Caring (Covalent)
+  - The Group House (Metallic)
+  - Compatibility Lab (Electronegativity)
+  - Making It Official (Names & Formulas)
+  - Couples Who Made It (Success Stories)
+- Consumer navigation never shows Sources, Rubric or Print. The footer has a quiet "For the teacher" group: "Show rubric evidence" and the Teacher's edition (`/print`), which links to `/sources` and `/rubric`.
+
+## 3D (pass 4)
+See `docs/3d-architecture.md`. These are the rules:
+
+**Where 3D appears**
+- Only where the model explains the concept:
+  - the shell model of the active element and the compound on Discover
+  - the octet lab
+  - the NaCl lattice with neighbor picking
+  - the molecule explorer
+  - the Cu electron sea
+  - the Home hero water molecule
+- Never one canvas per card.
+- Story compounds (NaCl, H₂O, CO₂, N₂, Cu) each get a model; CaCO₃ does not yet.
+
+**How it looks**
+- Viewers sit on a dark ink stage (`.v3stage`), or transparent on a crimson plate (`.onstage`).
+- Controls are slim: drag, scroll or pinch, plus keyboard on the focused stage (arrows rotate, + and − zoom, 0 resets). Only Reset, Pause and the ball-and-stick / space-filling toggle are visible.
+- One color code across 2D and 3D: cations amber, anions blue, metals copper, electron sea pale blue, lone pairs yellow. Molecules keep CPK atom colors (H white, O red, C black, N blue) and say so in the caption.
+- Lattices open in a narrow-FOV isometric view with a cell outline. NaCl is a 3×3×3 block that opens with the central ion and its six neighbors highlighted. Cu is 2×2×2 fcc.
+- The Home hero loads WebGL only after the first interaction (or 5 s), so it stays off the load path. Its static fallback is the H₂O formula.
+- The caption always states what the representation is *not* (schematic lone pairs, no electron tracks, a conceptual sea, no molecules in a lattice).
+
+**What 3D never replaces**
+- A required Lewis diagram or a written explanation.
+
+**Fallbacks**
+- Print and no-WebGL show the static fallback.
+
+## Discover (pass 4)
+- **Left column:** the pair rings. Once one partner is chosen, a **bond preview** shows "A + B?" with a ΔEN meter (0.4 and 1.7 marks) and the likely bond. With no partner, nothing extra is shown, because the card already says it.
+- **Mobile:** the pair tray sits sticky under the header, so the pair stays visible while swiping.
+- **Prediction:** every third pair (starting with the second) shows a face-off of both elements (valence, attraction) and asks "What happens to their electrons?" with four choices, plus a Skip button.
+- **Reveal:**
+  - It shows the takeover. When the pair has a modelled compound, the rings morph into the 3D model in place (immediately under reduced motion), then **What they make**.
+  - **Example:** shows the formula, the name, the ratio and why, with a 3D model.
+  - **Several:** lists the options, for example FeCl₂ and FeCl₃, or NO, NO₂ and N₂O₄.
+  - **None:** a noble gas, plus a suggested famous pair so the reveal never dead-ends.
+  - No compatibility percentages.
+  - Focus moves to the match heading, and "Keep swiping" returns focus to the deck.
+
 ## Anti-patterns (do not reintroduce)
 - Sidebars, bottom tab bars, grey app backgrounds.
 - Rounded white cards as section wrappers.

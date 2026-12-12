@@ -94,3 +94,23 @@ describe("names and formulas", () => {
     expect(parseFormula("Fe^3+")).toEqual(["Fe", "^3+"]);
   });
 });
+
+import { diagnoseName } from "../lib/chemistry";
+import { describe as d2, it as i2, expect as e2 } from "vitest";
+d2("name quiz feedback", () => {
+  i2("explains missing Roman numerals", () => {
+    e2(diagnoseName("iron chloride", "iron(III) chloride")).toMatch(/Roman numeral/);
+  });
+  i2("explains a wrong numeral", () => {
+    e2(diagnoseName("iron(II) chloride", "iron(III) chloride")).toMatch(/charge/);
+  });
+  i2("rejects prefixes in ionic names", () => {
+    e2(diagnoseName("sodium monochloride", "sodium chloride")).toMatch(/prefixes/);
+  });
+  i2("asks for prefixes in molecular names", () => {
+    e2(diagnoseName("nitrogen oxide", "dinitrogen tetroxide")).toMatch(/prefixes/);
+  });
+  i2("accepts the right answer", () => {
+    e2(diagnoseName("carbon dioxide", "carbon dioxide")).toBeNull();
+  });
+});

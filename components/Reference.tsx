@@ -1,5 +1,6 @@
 import { Table } from "./Lessons";
 import { Avatar, Formula } from "./Identity";
+import { StoryModel } from "./Models3D";
 const examples = [
   [
     "NaCl",
@@ -112,18 +113,20 @@ export function Stories({ print = false }: { print?: boolean }) {
   return (
     <section className="stories">
       <div className="pagehead">
-        <H>Success Stories</H>
+        <H>Couples Who Made It</H>
         <p>
-          From a grain of salt to a copper wire, the particles tell the story.
+          Success stories: real compounds, from a grain of salt to a copper
+          wire, and why each one holds together.
         </p>
       </div>
       <ol className="storylist">
         {examples.map(([f, n, a, b, type, quote, why]) => (
           <li key={f} className={"story " + type.toLowerCase()}>
+            <StoryModel f={f} print={print} />
+            <div className="storybody">
             <span className="storyformula">
               <Formula f={f} spoken={n} />
             </span>
-            <div className="storybody">
               <h2>
                 {n[0].toUpperCase() + n.slice(1)}
                 <span className="storytype">{type}</span>
