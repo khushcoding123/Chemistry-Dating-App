@@ -2,24 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  House,
-  Heart,
-  BookOpen,
-  ClipboardCheck,
-  Printer,
-  Eye,
-  Menu,
-  X,
-  GraduationCap,
-  FlaskConical,
-  LibraryBig,
-  NotebookPen,
-  ArrowUpRight,
-  Check,
-  ListChecks,
-} from "lucide-react";
-import { Brand, icons } from "./Identity";
+import { Printer, Eye, Menu, X, Check, ListChecks } from "lucide-react";
+import { Brand } from "./Identity";
 import { chapters, extras } from "@/data/chapters";
 import { lessons, rubricId } from "@/content";
 import { read, save } from "@/lib/storage";
@@ -67,124 +51,155 @@ export function Shell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
-  const title =
-    chapters.find((c) => c.slug === path)?.formal ??
-    extras.find(([s]) => s === path)?.[1] ??
-    (path === ""
-      ? "Overview"
-      : path === "discover"
-        ? "Discover"
-        : "Element profile");
-  function navLink(
-    slug: string,
-    title: string,
-    Icon: typeof House,
-    sub?: string,
-  ) {
-    return (
-      <Link
-        href={"/" + slug}
-        aria-current={path === slug ? "page" : undefined}
-        onClick={() => menu.current?.close()}
-        key={slug}
+  const chapterIndex = chapters.findIndex((c) => c.slug === path);
+  const close = () => menu.current?.close();
+  const projectLinks: [string, string][] = [
+    ["success-stories", "Success Stories"],
+    ["sources", "Sources"],
+    ["rubric", "Self-evaluation"],
+  ];
+  const tools = (
+    <div className="masttools">
+      <button
+        role="switch"
+        aria-checked={grader}
+        className="graderswitch"
+        onClick={() => {
+          save("grader", !grader);
+          setGrader(!grader);
+          setPanel(!grader);
+        }}
       >
-        <Icon size={18} />
-        <span>
-          {title}
-          {sub && <small>{sub}</small>}
-        </span>
-        {vis.includes(slug) && <Check size={13} />}
+        <Eye size={16} aria-hidden="true" /> <span>Grader mode</span>
+        <i className={grader ? "on" : ""} />
+      </button>
+      <Link href="/print" className="printlink" aria-label="Print edition">
+        <Printer size={18} aria-hidden="true" />
       </Link>
-    );
-  }
-  const nav = (
-    <>
-      <Brand />
-      <nav className="sidenav">
-        <small>WORKSPACE</small>
-        {navLink("", "Overview", House)}
-        {navLink("discover", "Discover elements", Heart)}
-        <small>CHAPTERS</small>
-        {chapters.map((c, i) =>
-          navLink(c.slug, c.formal, icons[i], i + " · " + c.title),
-        )}
-        <small>PROJECT</small>
-        {navLink("success-stories", "Success Stories", LibraryBig)}
-        {navLink("sources", "Sources", BookOpen)}
-        {navLink("rubric", "Self-Evaluation", ClipboardCheck)}
-      </nav>
-      <div className="sidefoot">
-        <GraduationCap size={19} />
-        Honors Chemistry
-      </div>
-    </>
+    </div>
   );
   return (
     <>
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <aside className="sidebar">{nav}</aside>
-      <dialog ref={menu} className="menudialog" aria-label="Chapter navigation">
-        <button className="close" onClick={() => menu.current?.close()}>
-          <X size={18} /> Close
-        </button>
-        {nav}
-      </dialog>
-      <div className="shell">
-        <header className="topbar">
-          <button
-            className="menubtn"
-            onClick={() => menu.current?.showModal()}
-            aria-label="Open navigation"
-          >
-            <Menu />
-          </button>
-          <span className="crumb">
-            <FlaskConical size={17} /> Field guide <span>/</span> <b>{title}</b>
-          </span>
-          <div className="tools">
-            <button
-              role="switch"
-              aria-checked={grader}
-              onClick={() => {
-                save("grader", !grader);
-                setGrader(!grader);
-                setPanel(!grader);
-              }}
-            >
-              <Eye size={16} /> <span>Grader mode</span>
-              <i className={grader ? "on" : ""} />
-            </button>
-            <Link href="/print" aria-label="Print edition">
-              <Printer size={17} />
-              <span>Print</span>
-            </Link>
-          </div>
-        </header>
-        <main id="main" tabIndex={-1}>
-          {children}
-        </main>
-        <footer>
-          Honors Chemistry · Chemical Bonding Project{" "}
-          <Link href="/sources">
-            Sources <ArrowUpRight size={14} />
-          </Link>
-        </footer>
-      </div>
-      <nav className="bottomnav">
-        {navLink("", "Home", House)}
-        {navLink("discover", "Discover", Heart)}
-        <button onClick={() => menu.current?.showModal()}>
-          <BookOpen size={18} />
-          Chapters
-        </button>
-        <Link href="/attraction#e3">
-          <FlaskConical size={18} />
-          Tools
+      <header className="mast">
+        <Brand />
+        <nav className="chain" aria-label="Chapters">
+          {chapters.map((c, i) => (
+            <span key={c.slug} className="chainlink">
+              {i > 0 && (
+                <i
+                  className={
+                    "bondline" +
+                    (vis.includes(c.slug) && vis.includes(chapters[i - 1].slug)
+                      ? " made"
+                      : "")
+                  }
+                  aria-hidden="true"
+                />
+              )}
+              <Link
+                href={"/" + c.slug}
+                className={
+                  "atom " + c.tone + (vis.includes(c.slug) ? " seen" : "")
+                }
+                aria-current={path === c.slug ? "page" : undefined}
+              >
+                <span aria-hidden="true">{i}</span>
+                <span className="atomtip">
+                  <span className="visually-hidden">Chapter {i}: </span>
+                  {c.formal}
+                  {vis.includes(c.slug) && (
+                    <span className="visually-hidden">, opened</span>
+                  )}
+                </span>
+              </Link>
+            </span>
+          ))}
+        </nav>
+        <Link
+          href="/discover"
+          className="mastdiscover"
+          aria-current={path === "discover" ? "page" : undefined}
+        >
+          Discover
         </Link>
-        {navLink("rubric", "Rubric", NotebookPen)}
-      </nav>
+        <button
+          className="menubtn"
+          onClick={() => menu.current?.showModal()}
+          aria-label="Open navigation"
+        >
+          <Menu aria-hidden="true" />
+        </button>
+      </header>
+      <dialog ref={menu} className="menusheet" aria-label="Site navigation">
+        <div className="sheethead">
+          <Brand />
+          <button className="close" onClick={close}>
+            <X size={18} aria-hidden="true" /> Close
+          </button>
+        </div>
+        <nav aria-label="Site">
+          <Link href="/" onClick={close} aria-current={path === "" ? "page" : undefined}>
+            Home
+          </Link>
+          <Link
+            href="/discover"
+            onClick={close}
+            className="sheetdiscover"
+            aria-current={path === "discover" ? "page" : undefined}
+          >
+            Discover elements
+          </Link>
+          <ol className="sheetchain">
+            {chapters.map((c, i) => (
+              <li key={c.slug} className={c.tone}>
+                <Link
+                  href={"/" + c.slug}
+                  onClick={close}
+                  aria-current={path === c.slug ? "page" : undefined}
+                >
+                  <span className={"atom " + c.tone + (vis.includes(c.slug) ? " seen" : "")} aria-hidden="true">
+                    {i}
+                  </span>
+                  <span>
+                    <b>{c.formal}</b>
+                    <small>{c.title}</small>
+                  </span>
+                  {vis.includes(c.slug) && <Check size={15} aria-label="Opened" />}
+                </Link>
+              </li>
+            ))}
+          </ol>
+          {projectLinks.map(([slug, label]) => (
+            <Link key={slug} href={"/" + slug} onClick={close} aria-current={path === slug ? "page" : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        {tools}
+      </dialog>
+      <main
+        id="main"
+        tabIndex={-1}
+        className={chapterIndex >= 0 ? "chaptermain" : path === "discover" ? "discovermain" : undefined}
+      >
+        {children}
+      </main>
+      <footer className="sitefoot">
+        <Brand />
+        <nav aria-label="Project">
+          {projectLinks.map(([slug, label]) => (
+            <Link key={slug} href={"/" + slug} aria-current={path === slug ? "page" : undefined}>
+              {label}
+            </Link>
+          ))}
+          <Link href="/print">Print edition</Link>
+        </nav>
+        {tools}
+        <p className="footmeta">An honors chemistry project on chemical bonding.</p>
+      </footer>
       {grader && (
         <div className="graderpanel">
           {panel && (

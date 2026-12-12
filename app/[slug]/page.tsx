@@ -40,7 +40,7 @@ export default async function Page({ params }: Props) {
       return (
         <div className="printedition">
           <div className="pagehead printcover">
-            <small className="eyebrow">HONORS CHEMISTRY · FIELD GUIDE</small>
+            <small className="eyebrow">Honors chemistry field guide</small>
             <h1>Chemistry Match</h1>
             <p>Everyone’s just looking for a full shell.</p>
             <p className="printauthor">

@@ -60,7 +60,7 @@ export function Lattice({
           width="322"
           height="210"
           rx="12"
-          fill={mode === 3 ? "#ffe0bc" : "#f6f2fc"}
+          className={"lattice-ground" + (mode === 3 ? " hot" : "")}
         />
         {Array.from({ length: metal ? 30 : 36 }, (_, i) => {
           const row = Math.floor(i / 6),
@@ -87,17 +87,10 @@ export function Lattice({
             >
               <circle
                 r={metal ? 11 : isPos ? 8 : 14}
-                fill={metal ? "#fac36d" : isPos ? "#c6daff" : "#ffd3d4"}
-                stroke={
-                  marked
-                    ? "#17112b"
-                    : metal
-                      ? "#956020"
-                      : isPos
-                        ? "#3563af"
-                        : "#ba525e"
+                className={
+                  (metal ? "ion-core" : isPos ? "ion-pos" : "ion-neg") +
+                  (marked ? " marked" : "")
                 }
-                strokeWidth={marked ? 3 : 1}
               />
               <text y="4" textAnchor="middle" fontSize="14">
                 {isPos ? "+" : "−"}
@@ -109,20 +102,18 @@ export function Lattice({
           Array.from({ length: 60 }, (_, i) => (
             <circle
               key={i}
-              className="mobileelectron"
+              className="mobileelectron sea-e"
               style={{ animationDelay: (i % 13) * -0.35 + "s" }}
               r="2.3"
               cx={12 + ((i * 73) % 295)}
               cy={7 + ((i * 61) % 194)}
-              fill="#743eac"
             />
           ))}
         {!metal && mode === 1 && (
           <path
             d="M8 108l40 -4 21 6 41 -7 29 7 36 -6 29 7 35 -9 40 5 35 -4"
             fill="none"
-            stroke="#ad334e"
-            strokeWidth="3"
+            className="crack"
           />
         )}
         {metal && mode === 2 && (
@@ -183,7 +174,7 @@ export function HeatToggle() {
                 stroke="#322840"
                 strokeWidth="2"
               />
-              <circle r="5" fill="#7c3aed" />
+              <circle r="5" fill="#c8264f" />
               <circle cx="-8" cy="6" r="3" fill="#54aed7" />
               <circle cx="8" cy="6" r="3" fill="#54aed7" />
             </g>

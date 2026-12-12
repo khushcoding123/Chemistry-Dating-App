@@ -1,18 +1,9 @@
 import { element, pretty, parseFormula, type Element } from "@/lib/chemistry";
 import { chapters } from "@/data/chapters";
-import {
-  Atom,
-  ArrowUpRight,
-  Heart,
-  Layers3,
-  Network,
-  Orbit,
-  Magnet,
-  Tags,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-export const icons = [Orbit, Layers3, Network, Atom, Magnet, Tags];
+import { HeroDeck, ChapterList } from "./Home";
+import { Rings } from "./Valence";
 export function Formula({ f, spoken }: { f: string; spoken?: string }) {
   return (
     <span aria-label={spoken ?? pretty(f)}>
@@ -31,12 +22,13 @@ export function Formula({ f, spoken }: { f: string; spoken?: string }) {
 export function Brand() {
   return (
     <Link className="brand" href="/">
-      <span className="brandmark">
-        <Atom size={27} />
-      </span>
-      <span>
-        Chemistry<span className="brandsecond"> Match</span>
-      </span>
+      <svg className="brandmark" viewBox="0 0 40 30" aria-hidden="true">
+        <rect x="2" y="2" width="26" height="26" rx="3" className="tile" />
+        <text x="15" y="16" className="sym">Cm</text>
+        <circle cx="35" cy="10" r="3" className="e" />
+        <circle cx="35" cy="20" r="3" className="e" />
+      </svg>
+      <span>Chemistry Match</span>
     </Link>
   );
 }
@@ -48,30 +40,80 @@ export function Meter({ e }: { e: Element }) {
   return (
     <div className="meter">
       <small>
-        Attraction Score <strong>{e.en?.toFixed(2) ?? "No score"}</strong>
+        Attraction score <strong>{e.en?.toFixed(2) ?? "No score"}</strong>
       </small>
       {e.en !== null && (
-        <meter
+        <span
+          className="bar"
+          role="meter"
           aria-label={e.name + " electronegativity"}
-          min="0"
-          max="4"
-          value={e.en}
-        />
+          aria-valuemin={0}
+          aria-valuemax={4}
+          aria-valuenow={e.en}
+        >
+          <i style={{ width: (e.en / 4) * 100 + "%" }} />
+        </span>
       )}
     </div>
+  );
+}
+const catLabel: Record<string, string> = {
+  metal: "Metal",
+  nonmetal: "Nonmetal",
+  metalloid: "Metalloid",
+  "noble-gas": "Noble gas",
+};
+// Valence electrons sit on the shell Lewis-style: one per side, then pairs.
+// Integers only, so SSR and client match.
+const SIDES = [
+  [120, 18, 1, 0],
+  [222, 120, 0, 1],
+  [120, 222, 1, 0],
+  [18, 120, 0, 1],
+];
+function spotsFor(n: number) {
+  const out: number[][] = [];
+  SIDES.forEach(([x, y, dx, dy], i) => {
+    const count = n >= 4 + i + 1 ? 2 : n > i ? 1 : 0;
+    if (count === 1) out.push([x, y]);
+    if (count === 2) out.push([x - dx * 16, y - dy * 16], [x + dx * 16, y + dy * 16]);
+  });
+  return out;
+}
+export function Portrait({ e }: { e: Element }) {
+  const n = e.category === "noble-gas" ? (e.symbol === "He" ? 2 : 8) : (e.valence ?? 2);
+  const spots = e.symbol === "He" ? spotsFor(5).slice(0, 2) : spotsFor(Math.min(n, 8));
+  return (
+    <svg className="portrait" viewBox="0 0 240 240" aria-hidden="true">
+      <circle cx="120" cy="120" r="102" className="pshell" />
+      <circle cx="120" cy="120" r="64" className="pcore" />
+      <text x="120" y="122" className="psym">
+        {e.symbol}
+      </text>
+      {spots.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="11" className="pe" />
+      ))}
+    </svg>
   );
 }
 export function ProfileCard({ e }: { e: Element }) {
   return (
     <article className={"profile " + e.category}>
-      <div className="between">
-        <Avatar symbol={e.symbol} />
-        <span className="pill">
-          {e.category === "noble-gas" ? "Not looking" : e.category}
+      <header className="profiletop">
+        <Portrait e={e} />
+        <span className="tile" aria-hidden="true">
+          <small>{e.z}</small>
+          <b>{e.symbol}</b>
         </span>
-      </div>
-      <h2>{e.name}</h2>
-      <p>“{e.bio}”</p>
+        <div>
+          <h2>{e.name}</h2>
+          <span className="catlabel">
+            {catLabel[e.category]}
+            {e.category === "noble-gas" && ", not looking"}
+          </span>
+        </div>
+      </header>
+      <p className="bio">“{e.bio}”</p>
       <div className="stats">
         <span>
           <b>{e.valence ?? "Varies"}</b>Valence e⁻
@@ -82,229 +124,105 @@ export function ProfileCard({ e }: { e: Element }) {
         <span>
           <b>{e.period}</b>Period
         </span>
+        {e.valence !== null && (
+          <div
+            className="symbol"
+            role="img"
+            aria-label={e.name + " with " + e.valence + " valence dots"}
+          >
+            {e.symbol}
+            {["top", "right", "bottom", "left"].map((side, i) => (
+              <small key={side} className={side}>
+                {(e.valence ?? 0) > i ? "•" : ""}
+                {(e.valence ?? 0) > 4 + i ? "•" : ""}
+              </small>
+            ))}
+          </div>
+        )}
       </div>
-      {e.valence !== null && (
-        <div
-          className="symbol"
-          role="img"
-          aria-label={e.name + " with " + e.valence + " valence dots"}
-        >
-          {e.symbol}
-          {["top", "right", "bottom", "left"].map((side, i) => (
-            <small key={side} className={side}>
-              {(e.valence ?? 0) > i ? "•" : ""}
-              {(e.valence ?? 0) > 4 + i ? "•" : ""}
-            </small>
-          ))}
-        </div>
-      )}
       <Meter e={e} />
       <dl>
-        <dt>Looking for</dt>
-        <dd>{e.looking}</dd>
+        <div>
+          <dt>Looking for</dt>
+          <dd>{e.looking}</dd>
+        </div>
         {e.dealbreaker && (
-          <>
+          <div>
             <dt>Dealbreaker</dt>
             <dd>{e.dealbreaker}</dd>
-          </>
+          </div>
         )}
-        <dt>Electron configuration</dt>
-        <dd>{e.config}</dd>
-        <dt>Common ions</dt>
-        <dd>{e.ions}</dd>
+        <div>
+          <dt>Electron configuration</dt>
+          <dd>{e.config}</dd>
+        </div>
+        <div>
+          <dt>Common ions</dt>
+          <dd>{e.ions}</dd>
+        </div>
       </dl>
     </article>
   );
 }
-export function Mascot({
-  symbol,
-  x,
-  y,
-  r,
-  fill,
-  tilt = 0,
-}: {
-  symbol: string;
-  x: number;
-  y: number;
-  r: number;
-  fill: string;
-  tilt?: number;
-}) {
+export function BondIcon({ size = 22 }: { size?: number }) {
   return (
-    <g
-      transform={`translate(${x} ${y}) rotate(${tilt}) scale(${r / 50})`}
-      stroke="#302047"
-      strokeWidth="2.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M-20 43q-2 13-8 19l-9-2m51-16q5 14 12 18l10-3" fill="none" />
-      <circle r="49" fill={fill} />
-      <path d="M-46 -3q-17 -4-19 -18m112 21q13-3 19-14" fill="none" />
-      <text
-        x="0"
-        y="-13"
-        textAnchor="middle"
-        fontWeight="700"
-        fontSize="24"
-        stroke="none"
-        fill="#302047"
-      >
-        {symbol}
-      </text>
-      <ellipse cx="-12" cy="4" rx="3.3" ry="5.3" fill="#302047" />
-      <ellipse cx="12" cy="4" rx="3.3" ry="5.3" fill="#302047" />
-      <path d="M-9 17q9 11 18-1" fill="none" />
-      <ellipse cx="-24" cy="14" rx="6" ry="3" fill="#e894a3" stroke="none" />
-      <ellipse cx="24" cy="14" rx="6" ry="3" fill="#e894a3" stroke="none" />
-    </g>
-  );
-}
-export function CoverArt() {
-  return (
-    <svg
-      className="coverart"
-      viewBox="0 0 430 295"
-      role="img"
-      aria-label="Sodium and chlorine orbit one another beside a shared match heart."
-    >
-      <defs>
-        <pattern
-          id="dot-grid"
-          width="16"
-          height="16"
-          patternUnits="userSpaceOnUse"
-        >
-          <circle cx="2" cy="2" r="1.2" fill="#a99cc4" />
-        </pattern>
-      </defs>
-      <rect width="430" height="295" rx="26" fill="url(#dot-grid)" />
-      <g fill="none" stroke="#ad96d5" strokeWidth="1.5">
-        <ellipse
-          cx="205"
-          cy="146"
-          rx="177"
-          ry="78"
-          transform="rotate(-19 205 146)"
-        />
-        <ellipse
-          cx="205"
-          cy="146"
-          rx="157"
-          ry="61"
-          transform="rotate(29 205 146)"
-          strokeDasharray="5 8"
-        />
-      </g>
-      <Mascot symbol="Na" x={119} y={168} r={57} fill="#ffc972" tilt={-13} />
-      <Mascot symbol="Cl" x={288} y={110} r={67} fill="#a8d8ff" tilt={11} />
-      <path
-        d="M190 83c-17-12-18-25-9-28 6-3 11 1 13 6 5-7 13-6 16 0 4 9-7 17-20 22z"
-        fill="#f59cbc"
-        stroke="#452652"
-        strokeWidth="2"
-      />
-      {[
-        [58, 56],
-        [341, 212],
-        [191, 243],
-      ].map(([x, y]) => (
-        <path
-          key={x}
-          d={`M${x} ${y - 8}q0 8 8 8q-8 0-8 8q0-8-8-8q8 0 8-8z`}
-          fill="#7c49ba"
-        />
-      ))}
-      <circle cx="381" cy="155" r="5" fill="#ffc972" stroke="#43264f" />
-      <circle cx="78" cy="217" r="4" fill="#ac8bdf" />
+    <svg width={size} height={Math.round(size * 0.7)} viewBox="0 0 40 28" aria-hidden="true" className="bondicon">
+      <circle cx="14" cy="14" r="11" />
+      <circle cx="26" cy="14" r="11" />
+      <circle cx="20" cy="10" r="2.4" className="e" />
+      <circle cx="20" cy="18" r="2.4" className="e" />
     </svg>
-  );
-}
-export function ChapterCards() {
-  return (
-    <div className="chapters">
-      {chapters.map((c, i) => {
-        const Icon = icons[i];
-        return (
-          <Link
-            className={"chaptercard " + c.tone}
-            href={"/" + c.slug}
-            key={c.slug}
-          >
-            <div className="between">
-              <span className="tileicon">
-                <Icon size={25} />
-              </span>
-              <ArrowUpRight size={19} />
-            </div>
-            <small>
-              Chapter {String(i).padStart(2, "0")} · {c.formal}
-            </small>
-            <h3>{c.title}</h3>
-            <span className="cardmeta">
-              {["O1–O3", "I1–I4", "C1–C6", "M1–M2", "E1–E3", "N1–N2"][i]}
-            </span>
-          </Link>
-        );
-      })}
-    </div>
   );
 }
 export function Home() {
   return (
     <>
-      <div className="hero">
-        <div>
-          <div className="eyebrow">
-            <span className="dot" /> HONORS CHEMISTRY
-          </div>
+      <section className="homehero bleed">
+        <div className="homecopy">
           <h1>
-            Chemistry <em>Match</em>
-            <span className="period">.</span>
+            <span className="visually-hidden">Chemistry Match: </span>
+            Everyone’s just looking for a full shell.
           </h1>
-          <h2>Everyone’s just looking for a full shell.</h2>
           <p>
-            A chemical-bonding love story in five chapters. Meet the elements,
-            follow their electrons, and discover what holds matter together.
+            Swipe through element profiles, pair two of them, and see which
+            bond they form. Six short chapters explain why.
           </p>
           <div className="controls">
-            <Link className="primary" href="/how-it-works">
-              How it works <ArrowRight size={18} />
+            <Link className="primary" href="/discover">
+              <BondIcon /> Start swiping
             </Link>
-            <Link className="secondary" href="/discover">
-              <Heart size={17} /> Start swiping
+            <Link className="secondary" href="/how-it-works">
+              Read chapter 0 <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>
         </div>
-        <CoverArt />
-      </div>
-      <div className="previewstrip">
-        {["Na", "Cl", "Ne"].map((s) => (
-          <Link href={"/profile/" + s} key={s}>
-            <Avatar symbol={s} />
-            <span>
-              <b>{element(s).name}</b>
-              <small>
-                {s === "Na"
-                  ? "One to give"
-                  : s === "Cl"
-                    ? "One to gain"
-                    : "Already complete"}
-              </small>
-            </span>
-            <ArrowUpRight size={16} />
-          </Link>
-        ))}
-      </div>
-      <div className="sectionhead">
-        <div>
-          <small className="eyebrow">THE FIELD GUIDE</small>
-          <h2>Explore the chapters</h2>
+        <div className="homeplate">
+          <Rings
+            kind="covalent"
+            labels={["H", "Cl"]}
+            className="heroRings"
+            title="Hydrogen and chlorine drawn as two overlapping rings that share one pair of electrons"
+          />
+          <p className="platecaption">
+            H + Cl: two outer shells overlap and share one pair.
+          </p>
         </div>
-        <span>6 chapters</span>
-      </div>
-      <ChapterCards />
+      </section>
+      <section className="homedeck">
+        <HeroDeck />
+        <div className="homedecktext">
+          <h2>Every element has a profile</h2>
+          <p>
+            Valence electrons, group, attraction score and what each one is
+            looking for. Sodium wants to give an electron away. Chlorine needs
+            exactly one.
+          </p>
+          <Link className="textlink" href="/discover">
+            Meet all of them <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+      <ChapterList />
     </>
   );
 }

@@ -4,6 +4,13 @@ import Link from "next/link";
 import { read, save } from "@/lib/storage";
 import { chapters } from "@/data/chapters";
 import { lessons, rubricId } from "@/content";
+import { Formula } from "./Identity";
+const formulaOf: Record<string, string> = {
+  nacl: "NaCl",
+  mgcl2: "MgCl2",
+  h2o: "H2O",
+  co2: "CO2",
+};
 const categories = [...chapters.map((c) => c.formal), "Neatness & Grammar"];
 const maxima = [5, 5, 5, 4, 5, 5, 3],
   bonuses = [
@@ -120,106 +127,123 @@ export function Rubric({ print = false }: { print?: boolean }) {
   return (
     <section>
       <div className="pagehead">
-        <small className="eyebrow">PROJECT REVIEW</small>
         {print ? <h2>Self-evaluation</h2> : <h1>Self-evaluation</h1>}
         <p>
           Review the evidence and select the level you earned in each category.
           Your choices are saved in this browser.
         </p>
       </div>
-      <div className="tablewrap">
-        <table>
-          <caption>Bonding project · assessment rubric</caption>
-          <thead>
-            <tr>
-              <th scope="col">Category</th>
-              {[5, 4, 3, 2, 1].map((n) => (
-                <th key={n} scope="col">
-                  {n}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {categories.map((cat, i) => (
-              <tr key={cat}>
-                <th scope="row">
-                  {cat} / {maxima[i]}
-                  <div className="evidlinks">
-                    {i < 6 ? (
-                      lessons[i].map((l) => (
-                        <Link
-                          key={l.id}
-                          href={"/" + chapters[i].slug + "#" + l.id}
-                        >
-                          {rubricId(l.id)}
-                          {l.id.includes("-") ? " · " + l.id.split("-")[1] : ""}
-                        </Link>
-                      ))
-                    ) : (
-                      <Link href="/">See project</Link>
-                    )}
-                  </div>
-                </th>
-                {[5, 4, 3, 2, 1].map((n) => (
-                  <td key={n}>
-                    {n <= maxima[i] ? (
-                      <button
-                        className="score"
-                        aria-pressed={scores[i] === n}
-                        aria-label={cat + " " + n + " of " + maxima[i]}
-                        onClick={() => pick(i, n)}
+      <div className="rubriclayout">
+        <ol className="criteria" aria-label="Rubric categories">
+          {categories.map((cat, i) => {
+            const opts = [5, 4, 3, 2, 1].filter((n) => n <= maxima[i]);
+            return (
+              <li key={cat} className="criterion">
+                <div className="crit-head">
+                  <h2>{cat}</h2>
+                  <span className="crit-score">
+                    <span className={scores[i] ? "" : "unset"}>{scores[i]}</span>
+                    <small> / {maxima[i]}</small>
+                  </span>
+                </div>
+                <div className="evidlinks" aria-label={"Evidence for " + cat}>
+                  <span className="evlabel">Evidence</span>
+                  {i < 6 ? (
+                    lessons[i].map((l) => (
+                      <Link
+                        key={l.id}
+                        href={"/" + chapters[i].slug + "#" + l.id}
+                        title={l.title}
                       >
-                        {scores[i] === n ? "✓ " : ""}
+                        {rubricId(l.id)}
+                        {l.id.includes("-") ? (
+                          <>
+                            {" "}
+                            <Formula f={formulaOf[l.id.split("-")[1]]} />
+                          </>
+                        ) : (
+                          ""
+                        )}
+                      </Link>
+                    ))
+                  ) : (
+                    <Link href="/">Whole project</Link>
+                  )}
+                </div>
+                <div
+                  className="levels"
+                  role="group"
+                  aria-label={cat + " level"}
+                  style={{ "--n": opts.length } as React.CSSProperties}
+                >
+                  {opts.map((n) => (
+                    <button
+                      key={n}
+                      className="score"
+                      aria-pressed={scores[i] === n}
+                      onClick={() => pick(i, n)}
+                    >
+                      <b>{n}</b>
+                      <span>
                         {i === 6
                           ? ["", "Many errors", "Some errors", "Organized"][n]
                           : n === maxima[i]
                             ? "Fully"
                             : levels[n]}
-                      </button>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                ))}
-              </tr>
+                      </span>
+                      <span className="visually-hidden">
+                        {", " + cat + ", out of " + maxima[i]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+        <aside className="tally" aria-label="Score summary">
+          <p className="tally-total" aria-live="polite">
+            <b>{total}</b>
+            <span>/ 35</span>
+          </p>
+          <p className="tally-sub">
+            Categories {subtotal} / 32, bonus {total - subtotal} / 3
+          </p>
+          <div className="bonuses">
+            {bonuses.map((b, i) => (
+              <label className="bonus" key={b}>
+                <input
+                  type="checkbox"
+                  checked={scores[7 + i] === 1}
+                  onChange={() => pick(7 + i, 1)}
+                />
+                {b} (+1)
+              </label>
             ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="panel">
-        <h3>Subtotal · {subtotal} / 32</h3>
-        {bonuses.map((b, i) => (
-          <label className="bonus" key={b}>
-            <input
-              type="checkbox"
-              checked={scores[7 + i] === 1}
-              onChange={() => pick(7 + i, 1)}
-            />
-            {b} (+1)
-          </label>
-        ))}
-        <h2 aria-live="polite">{total} / 35</h2>
-        {!print && (
-          <>
-            <label>
-              Highlight my original rubric (.docx)
-              <input
-                type="file"
-                accept=".docx"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void exportDoc(f);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            <small>
-              The file stays on your device. Select your scores first.
-            </small>
-            <output>{status}</output>
-          </>
-        )}
+          </div>
+          {!print && (
+            <div className="docx">
+              <p className="docx-title">Highlight my original rubric</p>
+              <label className="filepick">
+                Choose the .docx file
+                <input
+                  className="visually-hidden"
+                  type="file"
+                  accept=".docx"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void exportDoc(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <small>
+                The file stays on your device. Select your scores first.
+              </small>
+              <output>{status}</output>
+            </div>
+          )}
+        </aside>
       </div>
     </section>
   );

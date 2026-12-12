@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import "@fontsource-variable/fredoka/index.css";
+import "@fontsource-variable/bricolage-grotesque/wdth.css";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "./globals.css";
+import "./v4.css";
 import { Shell } from "@/components/Shell";
 export const metadata: Metadata = {
   title: {

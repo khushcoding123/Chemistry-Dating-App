@@ -1,3 +1,5 @@
+/** Trig output can differ in the last bits between Node (SSR) and the browser; rounding keeps hydration stable. */
+export const round3 = (n: number) => Math.round(n * 1000) / 1000;
 // Coordinates are schematic Lewis positions, not three-dimensional molecular geometry.
 export type Atom = {
   symbol: string;
@@ -58,8 +60,8 @@ function molecule(
     ...orders.map((_, i) =>
       atom(
         ligand,
-        Math.cos((angles[i] * Math.PI) / 180) * 94,
-        Math.sin((angles[i] * Math.PI) / 180) * 94,
+        round3(Math.cos((angles[i] * Math.PI) / 180) * 94),
+        round3(Math.sin((angles[i] * Math.PI) / 180) * 94),
         outerLone[i],
       ),
     ),

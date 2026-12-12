@@ -2,14 +2,13 @@ import Link from "next/link";
 import {
   ArrowRight,
   ArrowLeft,
-  FlaskConical,
   Heart,
   ChevronLeft,
-  Sparkles,
-  ShieldCheck,
 } from "lucide-react";
 import { chapters } from "@/data/chapters";
-import { lessons, rubricId } from "@/content";
+import { lessons, rubricId, lessonLabel } from "@/content";
+import { Rings, chapterRings } from "./Valence";
+import { ChapterRail } from "./ChapterRail";
 import {
   element,
   cations,
@@ -37,8 +36,8 @@ export function Table({
         <caption>{caption}</caption>
         <thead>
           <tr>
-            {headers.map((h) => (
-              <th key={h} scope="col">
+            {headers.map((h, i) => (
+              <th key={i} scope="col">
                 {h}
               </th>
             ))}
@@ -84,16 +83,7 @@ function Phone({
 }) {
   return (
     <div className="phone">
-      <div className="phonechrome" aria-hidden="true">
-        <span>10:00</span>
-        <i />
-        ▮▮ ▰
-      </div>
-      <div className="phonebar">
-        <ChevronLeft size={17} />
-        {title}
-        <Heart size={16} />
-      </div>
+      <div className="phonebar">{title}</div>
       <div className="phonebody">{children}</div>
     </div>
   );
@@ -162,6 +152,8 @@ const workedNames = [
     "One oxygen needs mono-. Drop its last o before oxide.",
   ],
 ];
+/** Lessons whose visual is an interactive model get a full-width stage instead of a split row. */
+const stage = ["i4", "c6", "m2", "e2", "e3", "n1"];
 function Visual({ id, print }: { id: string; print: boolean }) {
   if (id.includes("-")) {
     const key = id.split("-")[1];
@@ -185,14 +177,10 @@ function Visual({ id, print }: { id: string; print: boolean }) {
       return (
         <Phone title="Onboarding">
           <div className="welcome">
-            <Sparkles size={36} />
             <h3>What brings you here?</h3>
             <p>A lower-energy arrangement.</p>
-            <div className="shellring">
-              <i />
-              <b>◎</b>
-            </div>
-            <strong>Full shell · Profile goal</strong>
+            <ShellRings />
+            <strong>Profile goal: a full outer shell</strong>
           </div>
         </Phone>
       );
@@ -348,16 +336,23 @@ function Visual({ id, print }: { id: string; print: boolean }) {
 function Supplement({ id, print }: { id: string; print: boolean }) {
   if (id === "c4")
     return (
-      <div className="minigrid">
-        {["bf3", "pcl5", "sf6", "no2"].map((key) => (
-          <Lewis key={key} id={key} check print={print} />
-        ))}
-      </div>
+      <details className="more" open={print}>
+        <summary>
+          <b>Octet exceptions</b> BF₃, PCl₅, SF₆ and NO₂, each with an octet check
+        </summary>
+        <div className="minigrid">
+          {["bf3", "pcl5", "sf6", "no2"].map((key) => (
+            <Lewis key={key} id={key} check print={print} />
+          ))}
+        </div>
+      </details>
     );
   if (id === "c5")
     return (
-      <>
-        <h3>One donor, two electrons</h3>
+      <details className="more" open={print}>
+        <summary>
+          <b>One donor, two electrons</b> the coordinate bond in NH₄⁺, plus Cl₂ and HCl
+        </summary>
         <Chat
           messages={[
             "H⁺|I arrive without electrons.",
@@ -371,8 +366,8 @@ function Supplement({ id, print }: { id: string; print: boolean }) {
             <Lewis id="hcl" print={print} />
           </div>
         </div>
-        <Link href="/attraction#e3">Compare the pull of H and Cl →</Link>
-      </>
+        <Link href="/attraction#e3">Compare the pull of H and Cl</Link>
+      </details>
     );
   if (id === "e3")
     return (
@@ -442,28 +437,40 @@ export function Chapter({
     prev = chapters[num - 1],
     next = chapters[num + 1];
   return (
-    <article className={"chapter " + (print ? "printchapter" : "")}>
-      <div className={"pagehead " + c.tone}>
-        <div className="eyebrow">
-          CHAPTER {String(num).padStart(2, "0")} <span> / </span>{" "}
-          {c.formal.toUpperCase()}
+    <article
+      className={"chapter " + c.tone + (print ? " printchapter" : "")}
+    >
+      <header className={"chopen bleed " + chapterRings[num].kind}>
+        <div className="chopen-text">
+          <p className="chformal">
+            <span className="chn">Chapter {num}</span> {c.formal}
+          </p>
+          <Head>{c.title}</Head>
+          <p className="chintro-lead">{c.intro}</p>
         </div>
-        <Head>{c.title}</Head>
-        <p>{c.intro}</p>
-        <div className="controls">
-          {Array.from(new Set(lessons[num].map((l) => rubricId(l.id)))).map(
-            (r) => (
-              <a
-                className="pill"
-                href={"#" + lessons[num].find((l) => rubricId(l.id) === r)!.id}
-                key={r}
-              >
-                {r}
-              </a>
-            ),
-          )}
+        <div className="chplate">
+          <span className="chglyph" aria-hidden="true">
+            {c.motif}
+          </span>
+          <Rings
+            kind={chapterRings[num].kind}
+            labels={chapterRings[num].labels}
+            double={chapterRings[num].double}
+            className="chrings"
+            title={chapterRings[num].title}
+          />
         </div>
-      </div>
+      </header>
+      {!print && (
+        <ChapterRail
+          label="Lessons in this chapter"
+          items={lessons[num].map((l) => ({
+            id: l.id,
+            label: lessonLabel(l.id),
+            title: l.title,
+          }))}
+        />
+      )}
       {num === 5 && (
         <div className="panel">
           <h3>Which naming rules?</h3>
@@ -475,7 +482,15 @@ export function Chapter({
         </div>
       )}
       {lessons[num].map((l) => (
-        <section id={l.id} key={l.id} className="lesson">
+        <section
+          id={l.id}
+          key={l.id}
+          className={
+            "lesson " +
+            (stage.includes(l.id) ? "stage bleed" : "split") +
+            (lessons[num].indexOf(l) % 2 ? " flip" : "")
+          }
+        >
           <div
             className={
               "storyrow " + (["e2", "e3"].includes(l.id) ? "wide" : "")
@@ -485,19 +500,21 @@ export function Chapter({
               <Visual id={l.id} print={print} />
             </div>
             <div className="science">
-              <div className="eyebrow">
-                <FlaskConical size={15} /> THE SCIENCE
-              </div>
-              <small className="rubrictag">
-                Rubric · {c.formal} · {rubricId(l.id)}
-              </small>
+              <p className="lessonmark" title={"Rubric: " + c.formal}>
+                <span className="visually-hidden">Rubric {c.formal}, </span>
+                {lessonLabel(l.id)}
+              </p>
               <h2>{l.title}</h2>
               <p>{l.body}</p>
-              {l.claims.map((cl) => (
-                <p className="claim" key={cl.claim}>
-                  <strong>{cl.claim}</strong> because {cl.because}
-                </p>
-              ))}
+              {l.claims.length > 0 && (
+                <ul className="claims">
+                  {l.claims.map((cl) => (
+                    <li key={cl.claim}>
+                      <strong>{cl.claim}</strong> because {cl.because}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {l.note && <aside className="note">{l.note}</aside>}
             </div>
           </div>
@@ -506,15 +523,55 @@ export function Chapter({
       ))}
       {num === 5 && !print && <NameBuilder />}
       {!print && (
-        <nav className="pager">
-          <Link href={prev ? "/" + prev.slug : "/"}>
-            <ArrowLeft size={16} /> {prev?.title ?? "Overview"}
+        <nav className="pager bleed" aria-label="Chapters">
+          <Link className="pagerprev" href={prev ? "/" + prev.slug : "/"}>
+            <ArrowLeft size={16} aria-hidden="true" />{" "}
+            {prev ? "Chapter " + (num - 1) + ": " + prev.formal : "Overview"}
           </Link>
-          <Link href={next ? "/" + next.slug : "/success-stories"}>
-            {next?.title ?? "Success Stories"} <ArrowRight size={16} />
+          <Link
+            className={"pagernext " + (next?.tone ?? "rose")}
+            href={next ? "/" + next.slug : "/success-stories"}
+          >
+            <span>{next ? "Next: chapter " + (num + 1) : "Next"}</span>
+            <b>{next?.title ?? "Success Stories"}</b>
+            <ArrowRight size={40} aria-hidden="true" />
           </Link>
         </nav>
       )}
     </article>
+  );
+}
+
+/** Neon's two shells (2 and 8 electrons): the "full shell" every profile is after. */
+function ShellRings() {
+  const ring = (n: number, r: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = (i / n) * Math.PI * 2 - Math.PI / 2;
+      return (
+        <circle
+          key={r + "-" + i}
+          cx={Math.round(Math.cos(t) * r * 100) / 100}
+          cy={Math.round(Math.sin(t) * r * 100) / 100}
+          r="4.5"
+          className="shell-e"
+        />
+      );
+    });
+  return (
+    <svg
+      className="shellrings"
+      viewBox="-80 -80 160 160"
+      role="img"
+      aria-label="Neon: 2 electrons in the first shell and 8 in the outer shell, a full octet."
+    >
+      <circle r="32" className="shell-orbit" />
+      <circle r="62" className="shell-orbit outer" />
+      <circle r="17" className="shell-core" />
+      <text y="5" textAnchor="middle" className="shell-label">
+        Ne
+      </text>
+      {ring(2, 32)}
+      {ring(8, 62)}
+    </svg>
   );
 }

@@ -1,16 +1,16 @@
 "use client";
 import { useId, useState } from "react";
-import { diagrams, octetCount, type Stage, type Diagram } from "@/data/lewis";
+import { diagrams, octetCount, round3, type Stage, type Diagram } from "@/data/lewis";
 import { pretty } from "@/lib/chemistry";
 function Mark({ x, y, cross }: { x: number; y: number; cross: boolean }) {
   return cross ? (
     <path
       d={`M${x - 2.4} ${y - 2.4}l4.8 4.8m-4.8 0l4.8 -4.8`}
-      stroke="#b54b07"
+      stroke="#2a5fae"
       strokeWidth="1.9"
     />
   ) : (
-    <circle cx={x} cy={y} r="2.8" fill="#7136cb" />
+    <circle cx={x} cy={y} r="2.8" fill="#c8264f" />
   );
 }
 function Drawing({
@@ -54,14 +54,14 @@ function Drawing({
           markerHeight="5"
           orient="auto"
         >
-          <path d="M0 0L10 5L0 10Z" fill="#7638c7" />
+          <path d="M0 0L10 5L0 10Z" fill="#c8264f" />
         </marker>
       </defs>
       {s.bonds.map((b, i) => {
         const a = s.atoms[b.a],
           z = s.atoms[b.b],
-          angle = (Math.atan2(z.y - a.y, z.x - a.x) * 180) / Math.PI,
-          len = Math.hypot(z.x - a.x, z.y - a.y);
+          angle = round3((Math.atan2(z.y - a.y, z.x - a.x) * 180) / Math.PI),
+          len = round3(Math.hypot(z.x - a.x, z.y - a.y));
         return (
           <g key={i} transform={`translate(${a.x} ${a.y}) rotate(${angle})`}>
             {(highlight === "Bonding" ||
@@ -73,7 +73,7 @@ function Drawing({
                 width="24"
                 height={b.order * 8 + 6}
                 rx="8"
-                fill="#e7dbff"
+                fill="#fde9ee"
               />
             )}
             {Array.from({ length: b.order }, (_, k) => {
@@ -112,11 +112,11 @@ function Drawing({
               <path
                 d={path}
                 fill="none"
-                stroke="#7638c7"
+                stroke="#c8264f"
                 strokeWidth="1.7"
                 markerEnd={"url(#" + uid + ")"}
               />
-              <circle className="traveler" r="3" fill="#7136cb">
+              <circle className="traveler" r="3" fill="#c8264f">
                 <animateMotion
                   path={path}
                   dur="1.1s"
@@ -153,7 +153,7 @@ function Drawing({
               <circle
                 r="30"
                 fill="none"
-                stroke="#6936af"
+                stroke="#9c1b3e"
                 strokeDasharray="3 3"
               />
             )}
@@ -162,16 +162,16 @@ function Drawing({
             </text>
             {Array.from({ length: a.lone + a.single }, (_, k) => {
               const side = sides[k],
-                x = Math.cos(side) * 22,
-                y = Math.sin(side) * 22,
+                x = round3(Math.cos(side) * 22),
+                y = round3(Math.sin(side) * 22),
                 paired = k < a.lone,
-                dx = -Math.sin(side) * 4,
-                dy = Math.cos(side) * 4,
+                dx = round3(-Math.sin(side) * 4),
+                dy = round3(Math.cos(side) * 4),
                 cross = a.owner === "cross";
               return (
                 <g key={k}>
                   {(highlight === "Lone" || selected === i) && (
-                    <circle cx={x} cy={y} r="8" fill="#e7dbff" />
+                    <circle cx={x} cy={y} r="8" fill="#fde9ee" />
                   )}
                   <Mark
                     x={x + (paired ? dx : 0)}

@@ -110,36 +110,45 @@ const comparisons = [
 export function Stories({ print = false }: { print?: boolean }) {
   const H = print ? "h2" : "h1";
   return (
-    <section>
+    <section className="stories">
       <div className="pagehead">
-        <small className="eyebrow">IN THE REAL WORLD</small>
         <H>Success Stories</H>
         <p>
           From a grain of salt to a copper wire, the particles tell the story.
         </p>
       </div>
-      <div className="examplegrid">
+      <ol className="storylist">
         {examples.map(([f, n, a, b, type, quote, why]) => (
-          <article className="panel" key={f}>
-            <div className="slots">
-              <Avatar symbol={a} />
-              <Avatar symbol={b} />
+          <li key={f} className={"story " + type.toLowerCase()}>
+            <span className="storyformula">
+              <Formula f={f} spoken={n} />
+            </span>
+            <div className="storybody">
+              <h2>
+                {n[0].toUpperCase() + n.slice(1)}
+                <span className="storytype">{type}</span>
+              </h2>
+              <blockquote>
+                <span className="storyavatars" aria-hidden="true">
+                  {Array.from(new Set(f.match(/[A-Z][a-z]?/g) ?? [a, b])).map(
+                    (sym) => (
+                      <Avatar key={sym} symbol={sym} />
+                    ),
+                  )}
+                </span>
+                “{quote}”
+              </blockquote>
+              <p>{why}</p>
             </div>
-            <small className="eyebrow">{type}</small>
-            <h3>
-              <Formula f={f} /> · {n}
-            </h3>
-            <blockquote>“{quote}”</blockquote>
-            <p>{why}</p>
-          </article>
+          </li>
         ))}
-      </div>
+      </ol>
       <Table
         caption="Three ways to bond"
         headers={["Property", "Ionic", "Molecular covalent", "Metallic"]}
         rows={comparisons}
       />
-      <p>
+      <p className="storyclose">
         Bonding brings particles into a lower-energy arrangement. Where the
         electrons can move helps explain what a material does. That is why
         copper carries current as a solid, while salt needs mobile ions.
@@ -180,33 +189,63 @@ const sources = [
     "https://periodic-table.rsc.org/",
   ],
 ];
+const groups: [string, number[]][] = [
+  ["Class materials", [0, 1, 2]],
+  ["Textbook", [3, 4, 5, 6, 7]],
+  ["Reference data", [8]],
+];
 export function Sources({ print = false }: { print?: boolean }) {
   const H = print ? "h2" : "h1";
   return (
-    <section>
+    <section className="sourcespage">
       <div className="pagehead">
-        <small className="eyebrow">REFERENCE DESK</small>
         <H>Sources</H>
         <p>
           References for the explanations, element data and naming conventions.
         </p>
       </div>
-      <ol className="sources">
-        {sources.map(([title, info, url]) => (
-          <li key={title + info}>
-            <b>{title}</b> {info} {url && <a href={url}>Read source ↗</a>}
-          </li>
+      <div className="sourcegrid">
+        {groups.map(([label, idx]) => (
+          <section key={label} className="sourcegroup">
+            <h2>{label}</h2>
+            <ol className="sources" start={idx[0] + 1}>
+              {idx.map((i) => {
+                const [title, info, url] = sources[i];
+                return (
+                  <li key={title + info}>
+                    <span className="srcn" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <span>
+                      <cite>{title}</cite> {info}{" "}
+                      {url && (
+                        <a href={url}>
+                          {new URL(url).hostname.replace("www.", "")}
+                          <span className="visually-hidden">
+                            {" "}
+                            (opens source)
+                          </span>
+                        </a>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         ))}
-      </ol>
-      <div className="note">
-        The polarity thresholds come from the project brief. Confirm your class
-        convention before self-evaluation. The assigned textbook edition and
-        pages were not supplied.
+        <aside className="sourcenotes">
+          <p className="note">
+            The polarity thresholds come from the project brief. Confirm your
+            class convention before self-evaluation. The assigned textbook
+            edition and pages were not supplied.
+          </p>
+          <p>
+            Illustrations and Lewis diagrams drawn for this project. Interface
+            icons from Lucide.
+          </p>
+        </aside>
       </div>
-      <p>
-        Illustrations and Lewis diagrams drawn for this project. Interface icons
-        from Lucide.
-      </p>
     </section>
   );
 }
