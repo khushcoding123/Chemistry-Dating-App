@@ -61,12 +61,14 @@ export interface Ion {
   variable?: boolean;
 }
 export const cations: Ion[] = [
+  { symbol: "Li", name: "lithium", charge: 1 },
   { symbol: "Na", name: "sodium", charge: 1 },
   { symbol: "K", name: "potassium", charge: 1 },
   { symbol: "Mg", name: "magnesium", charge: 2 },
   { symbol: "Ca", name: "calcium", charge: 2 },
   { symbol: "Al", name: "aluminum", charge: 3 },
   { symbol: "Zn", name: "zinc", charge: 2 },
+  { symbol: "Ag", name: "silver", charge: 1 },
   ...[2, 3].map((charge) => ({
     symbol: "Fe",
     name: "iron",
@@ -92,6 +94,8 @@ export const roots: Record<string, string> = {
   P: "phosph",
   H: "hydr",
   C: "carb",
+  Si: "silic",
+  B: "bor",
 };
 export const anions: Ion[] = [
   ...Object.entries({

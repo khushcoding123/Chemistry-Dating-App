@@ -194,8 +194,8 @@ export function Viewer3D({
             {picked ?? pickHint}
           </span>
         )}
-        {model?.note ??
-          "Simplified shell model: rings show energy levels and dots show electrons, highlighted in the outer (valence) shell. Real electrons don’t travel on these tracks."}
+        {/* Keep captions to one short sentence. */}
+        {(model?.note ?? "Simplified shell model: rings are energy levels, dots are electrons.").split(". ")[0].replace(/\.$/, "") + "."}
       </figcaption>
     </figure>
   );

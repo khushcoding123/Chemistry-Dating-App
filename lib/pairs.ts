@@ -35,6 +35,15 @@ const covalent: Record<string, Omit<PairOutcome, "status"> & { m?: string }> = {
   [key("P", "Cl")]: { why: "Phosphorus and chlorine form more than one molecule.", others: "PCl₃ follows the octet rule; PCl₅ is an expanded octet." },
   [key("P", "O")]: { why: "Phosphorus oxides have more than one formula.", others: "P₄O₆ and P₄O₁₀." },
   [key("B", "C")]: { name: "boron carbide", formula: "B₄C", ratio: "about 4 B : 1 C", why: "Boron and carbon share electrons in a continuous covalent network, not separate molecules. Boron carbide is one of the hardest materials known." },
+  [key("H", "Br")]: { name: "hydrogen bromide", formula: "HBr", ratio: "1 : 1", why: "Each atom needs one electron, so they share one pair." },
+  [key("H", "I")]: { name: "hydrogen iodide", formula: "HI", ratio: "1 : 1", why: "Each atom needs one electron, so they share one pair." },
+  [key("Si", "O")]: { name: "silicon dioxide (sand, quartz)", formula: "SiO₂", ratio: "1 Si : 2 O", why: "Each silicon shares pairs with four oxygens, building one giant network instead of small molecules." },
+  [key("Si", "H")]: { name: "silane", formula: "SiH₄", ratio: "1 Si : 4 H", why: "Like methane: silicon shares a pair with each of four hydrogens." },
+  [key("Si", "Cl")]: { name: "silicon tetrachloride", formula: "SiCl₄", ratio: "1 Si : 4 Cl", why: "Silicon shares one pair with each of four chlorines." },
+  [key("Si", "F")]: { name: "silicon tetrafluoride", formula: "SiF₄", ratio: "1 Si : 4 F", why: "Silicon shares one pair with each of four fluorines." },
+  [key("C", "F")]: { name: "carbon tetrafluoride", formula: "CF₄", ratio: "1 C : 4 F", why: "Carbon shares one pair with each of four fluorines." },
+  [key("C", "S")]: { name: "carbon disulfide", formula: "CS₂", ratio: "1 C : 2 S", why: "Like CO₂: carbon shares two pairs with each sulfur." },
+  [key("P", "H")]: { name: "phosphine", formula: "PH₃", ratio: "1 P : 3 H", why: "Like ammonia: phosphorus shares a pair with each of three hydrogens." },
   [key("B", "F")]: { name: "boron trifluoride", formula: "BF₃", ratio: "1 B : 3 F", why: "Boron shares one pair with each fluorine and is left with six electrons, a known octet exception." },
 };
 

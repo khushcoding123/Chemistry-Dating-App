@@ -1,6 +1,6 @@
-import { elements } from "@/data/elements";
 import { notFound } from "next/navigation";
-import { ProfileDetail } from "@/components/Explore";
+import { elements } from "@/data/elements";
+import { ProfilePage } from "@/components/Pages";
 export const dynamicParams = false;
 export function generateStaticParams() {
   return elements.map((e) => ({ symbol: e.symbol }));
@@ -8,12 +8,10 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ symbol: string }> };
 export async function generateMetadata({ params }: Props) {
   const { symbol } = await params;
-  return {
-    title: elements.find((e) => e.symbol === symbol)?.name ?? "Profile",
-  };
+  return { title: elements.find((e) => e.symbol === symbol)?.name ?? "Profile" };
 }
 export default async function Page({ params }: Props) {
   const { symbol } = await params;
   if (!elements.some((e) => e.symbol === symbol)) notFound();
-  return <ProfileDetail sym={symbol} />;
+  return <ProfilePage sym={symbol} />;
 }

@@ -6,6 +6,7 @@ import { SHELLS } from "@/data/models";
 
 /** CPK-inspired element colors, tuned for the Chemistry Match palette. */
 const COLOR: Record<string, number> = {
+  Li: 0x9d6ad8, Ag: 0xc0c4d0, Br: 0xa1352a, I: 0x6b2f8f, Si: 0xc9a46b, He: 0xd9c9ff,
   H: 0xf4f1ea, C: 0x33313b, N: 0x2a5fae, O: 0xd8322e, F: 0x5db36a, Cl: 0x2f9e57,
   Na: 0x7a5cc4, K: 0x8b4fc0, Mg: 0x3f8f6a, Ca: 0x6c8f3a, Al: 0xa9a9b8, Cu: 0xc8743c,
   Fe: 0x9c5a3c, Zn: 0x8c93a8, S: 0xe2c13a, P: 0xe58a2e, B: 0xe3a07a, Ne: 0x9aa0c8, Ar: 0x9aa0c8,
@@ -13,7 +14,7 @@ const COLOR: Record<string, number> = {
 /** Display radii (Å): ball-and-stick ≈ 0.3 × covalent scale; space-filling = van der Waals. */
 const VDW: Record<string, number> = { H: 1.1, C: 1.7, N: 1.55, O: 1.52, F: 1.47, Cl: 1.75, S: 1.8, P: 1.8, B: 1.92 };
 /** Ionic radii (Å) for lattices (Shannon, 6-coordinate). */
-const IONIC: Record<string, number> = { Na: 1.02, K: 1.38, Mg: 0.72, Ca: 1.0, Al: 0.54, Fe: 0.65, Cu: 0.73, Zn: 0.74, Cl: 1.81, F: 1.33, O: 1.4, S: 1.84, N: 1.46, P: 2.12 };
+const IONIC: Record<string, number> = { Li: 0.76, Ag: 1.15, Br: 1.96, I: 2.2, Na: 1.02, K: 1.38, Mg: 0.72, Ca: 1.0, Al: 0.54, Fe: 0.65, Cu: 0.73, Zn: 0.74, Cl: 1.81, F: 1.33, O: 1.4, S: 1.84, N: 1.46, P: 2.12 };
 
 export type Style = "ball" | "space";
 export type Handle = {

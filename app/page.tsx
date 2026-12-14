@@ -1,1 +1,4 @@
-export { Home as default } from "@/components/Identity";
+import { Game } from "@/components/Game";
+export default function Page() {
+  return <Game />;
+}

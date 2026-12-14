@@ -1,22 +1,23 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/bricolage-grotesque/wdth.css";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
-import "./globals.css";
-import "./v4.css";
-import { Shell } from "@/components/Shell";
+import "./app.css";
+import { AppShell } from "@/components/AppShell";
 export const metadata: Metadata = {
-  title: {
-    default: "Chemistry Match · Chemical Bonding",
-    template: "%s · Chemistry Match",
-  },
-  description:
-    "An illustrated, interactive honors chemistry field guide to bonds, polarity and compound names.",
+  title: { default: "Chemistry Match · Swipe elements, find perfect bonds", template: "%s · Chemistry Match" },
+  description: "A dating game for elements. Pick an element, swipe on others, and find the pairs that really bond.",
+};
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#fff6f3",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <Shell>{children}</Shell>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import { elements } from "./elements";
 /**
  * 3D model data. Distances in ångströms.
  * Molecular geometries use standard experimental gas-phase values
@@ -257,9 +258,4 @@ export function angle(m: Model, a: number, c: number, b: number) {
 }
 
 /** Shell occupancy for the simplified shell model (counts per shell). */
-export const SHELLS: Record<string, number[]> = {
-  H: [1], B: [2, 3], C: [2, 4], N: [2, 5], O: [2, 6], F: [2, 7], Ne: [2, 8],
-  Na: [2, 8, 1], Mg: [2, 8, 2], Al: [2, 8, 3], P: [2, 8, 5], S: [2, 8, 6],
-  Cl: [2, 8, 7], Ar: [2, 8, 8], K: [2, 8, 8, 1], Ca: [2, 8, 8, 2],
-  Fe: [2, 8, 14, 2], Cu: [2, 8, 18, 1], Zn: [2, 8, 18, 2],
-};
+export const SHELLS: Record<string, number[]> = Object.fromEntries(elements.map((e) => [e.symbol, e.shells]));
