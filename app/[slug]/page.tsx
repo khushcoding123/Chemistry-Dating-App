@@ -4,9 +4,11 @@ import { Chapter } from "@/components/Lessons";
 import { Rubric, PrintButton } from "@/components/Rubric";
 import { Discover } from "@/components/Explore";
 import { Sources, Stories } from "@/components/Reference";
+import { Learn } from "@/components/Learn";
 const slugs = [
   ...chapters.map((c) => c.slug),
   "discover",
+  "learn",
   ...extras.map((e) => e[0]),
 ];
 export const dynamicParams = false;
@@ -20,7 +22,7 @@ export async function generateMetadata({ params }: Props) {
     title:
       chapters.find((c) => c.slug === slug)?.formal ??
       extras.find((e) => e[0] === slug)?.[1] ??
-      "Discover",
+      (slug === "learn" ? "Learn" : "Discover"),
   };
 }
 export default async function Page({ params }: Props) {
@@ -28,6 +30,8 @@ export default async function Page({ params }: Props) {
   const num = chapters.findIndex((c) => c.slug === slug);
   if (num >= 0) return <Chapter num={num} />;
   switch (slug) {
+    case "learn":
+      return <Learn />;
     case "discover":
       return <Discover />;
     case "rubric":

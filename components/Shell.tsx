@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Printer, Eye, Menu, X, Check, ListChecks } from "lucide-react";
 import { Brand } from "./Identity";
+import { HomeNavigation } from "./Home";
 import { chapters, extras } from "@/data/chapters";
 import { lessons, rubricId } from "@/content";
 import { read, save } from "@/lib/storage";
@@ -79,57 +80,61 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <header className="mast">
-        <Brand />
-        <nav className="chain" aria-label="Chapters">
-          {chapters.map((c, i) => (
-            <span key={c.slug} className="chainlink">
-              {i > 0 && (
-                <i
+      {path === "" || path === "discover" || path === "learn" ? (
+        <HomeNavigation onSwipe={path === "discover"} onLearn={path === "learn"} />
+      ) : (
+        <header className="mast">
+          <Brand />
+          <nav className="chain" aria-label="Chapters">
+            {chapters.map((c, i) => (
+              <span key={c.slug} className="chainlink">
+                {i > 0 && (
+                  <i
+                    className={
+                      "bondline" +
+                      (vis.includes(c.slug) && vis.includes(chapters[i - 1].slug)
+                        ? " made"
+                        : "")
+                    }
+                    aria-hidden="true"
+                  />
+                )}
+                <Link
+                  href={"/" + c.slug}
                   className={
-                    "bondline" +
-                    (vis.includes(c.slug) && vis.includes(chapters[i - 1].slug)
-                      ? " made"
-                      : "")
+                    "atom " + c.tone + (vis.includes(c.slug) ? " seen" : "")
                   }
-                  aria-hidden="true"
-                />
-              )}
-              <Link
-                href={"/" + c.slug}
-                className={
-                  "atom " + c.tone + (vis.includes(c.slug) ? " seen" : "")
-                }
-                aria-current={path === c.slug ? "page" : undefined}
-              >
-                <span aria-hidden="true">{i}</span>
-                <span className="atomtip">
-                  <span className="visually-hidden">Chapter {i}: </span>
-                  {c.formal}
-                  <small aria-hidden="true">{c.title}</small>
-                  {vis.includes(c.slug) && (
-                    <span className="visually-hidden">, opened</span>
-                  )}
-                </span>
-              </Link>
-            </span>
-          ))}
-        </nav>
-        <Link
-          href="/discover"
-          className="mastdiscover"
-          aria-current={path === "discover" ? "page" : undefined}
-        >
-          Discover
-        </Link>
-        <button
-          className="menubtn"
-          onClick={() => menu.current?.showModal()}
-          aria-label="Open navigation"
-        >
-          <Menu aria-hidden="true" />
-        </button>
-      </header>
+                  aria-current={path === c.slug ? "page" : undefined}
+                >
+                  <span aria-hidden="true">{i}</span>
+                  <span className="atomtip">
+                    <span className="visually-hidden">Chapter {i}: </span>
+                    {c.formal}
+                    <small aria-hidden="true">{c.title}</small>
+                    {vis.includes(c.slug) && (
+                      <span className="visually-hidden">, opened</span>
+                    )}
+                  </span>
+                </Link>
+              </span>
+            ))}
+          </nav>
+          <Link
+            href="/discover"
+            className="mastdiscover"
+            aria-current={path === "discover" ? "page" : undefined}
+          >
+            Discover
+          </Link>
+          <button
+            className="menubtn"
+            onClick={() => menu.current?.showModal()}
+            aria-label="Open navigation"
+          >
+            <Menu aria-hidden="true" />
+          </button>
+        </header>
+      )}
       <dialog ref={menu} className="menusheet" aria-label="Site navigation">
         <div className="sheethead">
           <Brand />
@@ -179,7 +184,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main
         id="main"
         tabIndex={-1}
-        className={chapterIndex >= 0 ? "chaptermain" : path === "discover" ? "discovermain" : undefined}
+        className={chapterIndex >= 0 ? "chaptermain" : path === "discover" ? "discovermain" : path === "" ? "startmain" : undefined}
       >
         {children}
       </main>

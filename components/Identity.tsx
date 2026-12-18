@@ -1,9 +1,5 @@
 import { element, pretty, parseFormula, type Element } from "@/lib/chemistry";
-import { chapters } from "@/data/chapters";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { HeroDeck, ChapterList } from "./Home";
-import { HeroMolecule } from "./Models3D";
 export function Formula({ f, spoken }: { f: string; spoken?: string }) {
   return (
     <span aria-label={spoken ?? pretty(f)}>
@@ -19,15 +15,15 @@ export function Formula({ f, spoken }: { f: string; spoken?: string }) {
     </span>
   );
 }
-export function Brand() {
+export function Brand({ className = "brand", mark }: { className?: string; mark?: React.ReactNode }) {
   return (
-    <Link className="brand" href="/">
-      <svg className="brandmark" viewBox="0 0 40 30" aria-hidden="true">
+    <Link className={className} href="/">
+      {mark ?? <svg className="brandmark" viewBox="0 0 40 30" aria-hidden="true">
         <rect x="2" y="2" width="26" height="26" rx="3" className="tile" />
         <text x="15" y="16" className="sym">Cm</text>
         <circle cx="35" cy="10" r="3" className="e" />
         <circle cx="35" cy="20" r="3" className="e" />
-      </svg>
+      </svg>}
       <span>Chemistry Match</span>
     </Link>
   );
@@ -57,7 +53,7 @@ export function Meter({ e }: { e: Element }) {
     </div>
   );
 }
-const catLabel: Record<string, string> = {
+export const catLabel: Record<string, string> = {
   metal: "Metal",
   nonmetal: "Nonmetal",
   metalloid: "Metalloid",
@@ -172,58 +168,5 @@ export function BondIcon({ size = 22 }: { size?: number }) {
       <circle cx="20" cy="10" r="2.4" className="e" />
       <circle cx="20" cy="18" r="2.4" className="e" />
     </svg>
-  );
-}
-export function Home() {
-  return (
-    <>
-      <section className="homehero bleed">
-        <div className="homecopy">
-          <h1>
-            <span className="visually-hidden">Chemistry Match: </span>
-            Everyone’s just looking for a full shell.
-          </h1>
-          <p>
-            Swipe through element profiles, pair two of them, and see which
-            bond they form. Six short chapters explain why.
-          </p>
-          <div className="controls">
-            <Link className="primary" href="/discover">
-              <BondIcon /> Start swiping
-            </Link>
-            <Link className="secondary" href="/how-it-works">
-              Read chapter 0 <ArrowRight size={17} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-        <div className="homeplate">
-          <HeroMolecule
-            fallback={
-              <span className="v3big heroformula">
-                <Formula f="H2O" spoken="water" />
-              </span>
-            }
-          />
-          <p className="platecaption">
-            Water: oxygen shares one pair with each of two hydrogens. Drag to turn the 3D model.
-          </p>
-        </div>
-      </section>
-      <section className="homedeck">
-        <HeroDeck />
-        <div className="homedecktext">
-          <h2>Every element has a profile</h2>
-          <p>
-            Valence electrons, group, attraction score and what each one is
-            looking for. Sodium wants to give an electron away. Chlorine needs
-            exactly one.
-          </p>
-          <Link className="textlink" href="/discover">
-            Meet all of them <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-        </div>
-      </section>
-      <ChapterList />
-    </>
   );
 }

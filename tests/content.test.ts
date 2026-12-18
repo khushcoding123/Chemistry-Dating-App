@@ -29,6 +29,6 @@ it("covers all twenty rubric criteria with explanations and unique anchors", () 
   }
 });
 it("has complete selectable element profiles", () => {
-  expect(elements).toHaveLength(19);
-  expect(new Set(elements.map((e) => e.symbol)).size).toBe(19);
+  expect(elements).toHaveLength(22);
+  expect(new Set(elements.map((e) => e.symbol)).size).toBe(22);
 });

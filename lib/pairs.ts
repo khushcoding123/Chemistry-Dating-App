@@ -13,6 +13,7 @@ export type PairOutcome = {
   status: "example" | "several" | "none";
   name?: string;
   formula?: string;
+  formulas?: string[];
   model?: Model;
   ratio?: string;
   why: string;
@@ -30,10 +31,10 @@ const covalent: Record<string, Omit<PairOutcome, "status"> & { m?: string }> = {
   [key("H", "N")]: { name: "ammonia", formula: "NH₃", m: "nh3", ratio: "1 N : 3 H", why: "Nitrogen needs three electrons, so it shares a pair with each of three hydrogens." },
   [key("C", "Cl")]: { name: "carbon tetrachloride", formula: "CCl₄", ratio: "1 C : 4 Cl", why: "Carbon shares one pair with each of four chlorines." },
   [key("H", "S")]: { name: "hydrogen sulfide", formula: "H₂S", ratio: "2 H : 1 S", why: "Like water: sulfur shares a pair with each of two hydrogens." },
-  [key("N", "O")]: { why: "Nitrogen and oxygen form several molecules.", others: "NO, NO₂, N₂O and N₂O₄ all exist." },
-  [key("S", "O")]: { why: "Sulfur and oxygen form more than one molecule.", others: "SO₂ and SO₃ are both common." },
-  [key("P", "Cl")]: { why: "Phosphorus and chlorine form more than one molecule.", others: "PCl₃ follows the octet rule; PCl₅ is an expanded octet." },
-  [key("P", "O")]: { why: "Phosphorus oxides have more than one formula.", others: "P₄O₆ and P₄O₁₀." },
+  [key("N", "O")]: { formulas: ["NO", "NO₂", "N₂O", "N₂O₄"], why: "Nitrogen and oxygen form several molecules.", others: "NO, NO₂, N₂O and N₂O₄ all exist." },
+  [key("S", "O")]: { formulas: ["SO₂", "SO₃"], why: "Sulfur and oxygen form more than one molecule.", others: "SO₂ and SO₃ are both common." },
+  [key("P", "Cl")]: { formulas: ["PCl₃", "PCl₅"], why: "Phosphorus and chlorine form more than one molecule.", others: "PCl₃ follows the octet rule; PCl₅ is an expanded octet." },
+  [key("P", "O")]: { formulas: ["P₄O₆", "P₄O₁₀"], why: "Phosphorus oxides have more than one formula.", others: "P₄O₆ and P₄O₁₀." },
   [key("B", "C")]: { name: "boron carbide", formula: "B₄C", ratio: "about 4 B : 1 C", why: "Boron and carbon share electrons in a continuous covalent network, not separate molecules. Boron carbide is one of the hardest materials known." },
   [key("B", "F")]: { name: "boron trifluoride", formula: "BF₃", ratio: "1 B : 3 F", why: "Boron shares one pair with each fluorine and is left with six electrons, a known octet exception." },
 };
@@ -91,13 +92,16 @@ export function outcome(a: string, b: string, kind: string): PairOutcome {
   if (kind === "ionic" || (metal.length && non)) {
     if (metal.length && non) {
       const opts = metal.map((c) => ionRatio(c.symbol, c.charge, non.symbol, non.charge));
-      if (opts.length > 1)
+      if (opts.length > 1) {
+        const formulas = opts.map((m) => sub(m.formula));
         return {
           status: "several",
           why: `${metal[0].symbol} forms more than one ion (${metal.map((c) => "+" + c.charge).join(" or ")}), so more than one compound is possible.`,
-          others: opts.map((m) => sub(m.formula)).join(" and "),
+          formulas,
+          others: formulas.join(" and "),
           model: opts[opts.length - 1],
         };
+      }
       const m = opts[0];
       return {
         status: "example",

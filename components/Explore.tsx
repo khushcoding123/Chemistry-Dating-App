@@ -1,5 +1,6 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { Suspense, useState, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   motion,
@@ -7,16 +8,19 @@ import {
   useMotionValue,
   useTransform,
   useReducedMotion,
+  useIsPresent,
 } from "motion/react";
-import { Heart, X, ArrowRight } from "lucide-react";
+import { ArrowRight, Atom, ChevronDown, Heart, Star, X } from "lucide-react";
 import { elements } from "@/data/elements";
 import { classifyBond, appBond, element, kinds } from "@/lib/chemistry";
 import { CUTOFFS } from "@/data/cutoffs";
-import { Avatar, ProfileCard, BondIcon, Formula } from "./Identity";
-const unsub = (f: string) => f.replace(/[₀-₉]/g, (c) => String(c.charCodeAt(0) - 0x2080));
+import { ProfileCard } from "./Identity";
+import { RoundResults, type RoundCall } from "./RoundResults";
+import { MatchCelebration } from "./MatchCelebration";
+import { SwipeProfile } from "./SwipeProfile";
+import homeStyles from "./Home.module.css";
+import swipeStyles from "./Swipe.module.css";
 import { Rings, type RingKind } from "./Valence";
-import { Viewer3D } from "./Viewer3D";
-import { outcome } from "@/lib/pairs";
 function SwipeCard({
   e,
   onPick,
@@ -24,6 +28,7 @@ function SwipeCard({
   e: (typeof elements)[number];
   onPick: (keep: boolean) => void;
 }) {
+  const present = useIsPresent();
   const x = useMotionValue(0),
     rotate = useTransform(x, [-240, 240], [-12, 12]),
     bond = useTransform(x, [30, 110], [0, 1]),
@@ -31,6 +36,7 @@ function SwipeCard({
   return (
     <motion.div
       className="swipecard"
+      inert={!present}
       drag="x"
       dragSnapToOrigin
       dragElastic={0.6}
@@ -42,7 +48,7 @@ function SwipeCard({
           onPick((Math.abs(off) > 120 ? off : v) > 0);
       }}
     >
-      <ProfileCard e={e} />
+      <SwipeProfile element={e} />
       <motion.b className="stamp bond" style={{ opacity: bond }} aria-hidden="true">
         Bond
       </motion.b>
@@ -60,17 +66,33 @@ const filters: [string, string][] = [
   ["noble-gas", "Noble gases"],
 ];
 export function Discover() {
+  return (
+    <Suspense>
+      <DiscoverEntry />
+    </Suspense>
+  );
+}
+
+function DiscoverEntry() {
+  const symbol = useSearchParams().get("element");
+  const first = elements.find((e) => e.symbol === symbol);
+  return <DiscoverDeck key={first?.symbol ?? "all"} first={first} />;
+}
+
+function DiscoverDeck({ first }: { first?: (typeof elements)[number] }) {
   const [filter, setFilter] = useState("all"),
     [index, indexTo] = useState(0),
-    [tray, setTray] = useState<string[]>([]),
-    [round, setRound] = useState(0),
+    [tray, setTray] = useState<string[]>(first ? [first.symbol] : []),
+    [round, setRound] = useState(first ? elements.indexOf(first) + 1 : 0),
     [dir, setDir] = useState(1),
     [matches, setMatches] = useState(0),
-    [guess, setGuess] = useState<string | null>(null);
+    [bondCount, setBondCount] = useState(0),
+    [superLikes, setSuperLikes] = useState(0),
+    [guess, setGuess] = useState<string | null>(null),
+    [calls, setCalls] = useState<RoundCall[]>([]);
   const reduced = useReducedMotion(),
     deck = elements.filter((e) => filter === "all" || e.category === filter),
     e = deck[(index + round) % deck.length],
-    upNext = deck[(index + round + 1) % deck.length],
     done = index >= deck.length,
     result =
       tray.length === 2
@@ -78,7 +100,11 @@ export function Discover() {
         : null;
   function pick(keep: boolean) {
     if (result || done) return;
+    options.current?.removeAttribute("open");
     setDir(keep ? 1 : -1);
+    if (tray[0]) {
+      setCalls((items) => [...items, { partner: element(tray[0]), candidate: e, kept: keep, bond: appBond(element(tray[0]), e) }]);
+    }
     if (keep) {
       setTray([...tray, e.symbol]);
       if (tray.length === 1) setGuess(null);
@@ -86,10 +112,9 @@ export function Discover() {
     indexTo(index + 1);
   }
   function reset() {
-    indexTo(0);
-    setRound((r) => (r + 1) % deck.length);
-    setTray([]);
+    setTray(tray.slice(0, 1));
     setMatches((m) => m + 1);
+    if (result && result.kind !== "not-looking") setBondCount((n) => n + 1);
     setGuess(null);
   }
   /** Every third pair (starting with the second) asks for a prediction first. */
@@ -105,175 +130,149 @@ export function Discover() {
           : "/covalent#c1"
     : "";
   const board = useRef<HTMLDivElement>(null);
-  return (
-    <div className={"discoverstage bleed" + (result ? " matched" : "")}>
-      <div className="discovergrid">
-        <div className="discoverside">
-          <div className="discoverhead">
-            <h1>Who bonds with whom?</h1>
-            <p>
-              Bond with two profiles to fill your pair, then see what they
-              form. Drag the card, use the buttons, or press ← and → on the
-              deck.
-            </p>
-          </div>
-          <aside className={"tray pair" + (result ? " k-" + result.kind : "") + (tray.length ? " n" + tray.length : "")} aria-label="Your pair">
-            <h2>Your pair</h2>
-            <div className="pairrings" aria-hidden="true">
-              {[0, 1].map((i) => (
-                <span
-                  key={i}
-                  className={"pairring " + (tray[i] ? "filled " + element(tray[i]).category : "")}
-                >
-                  {tray[i] ?? "?"}
-                </span>
-              ))}
-            </div>
-            <div className="slots">
-              {[0, 1].map((i) =>
-                tray[i] ? (
-                  <motion.span
-                    key={tray[i] + i}
-                    className="slot filled"
-                    initial={reduced ? false : { scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ type: "spring", duration: 0.4, bounce: 0.25 }}
-                  >
-                    <Avatar symbol={tray[i]} />
-                    {element(tray[i]).name}
-                  </motion.span>
-                ) : (
-                  <span className="slot" key={"empty" + i}>
-                    {i === 0 ? "First element" : "Second element"}
-                  </span>
-                ),
-              )}
-            </div>
-            <p aria-live="polite">
-              {result
-                ? kinds[result.kind]
-                : tray.length
-                  ? "One more bond to complete the pair."
-                  : "Bond with two elements to see what they form."}
-            </p>
-            {tray.length > 0 && !result && (
-              <button className="textbutton" onClick={() => setTray([])}>
-                Clear pair
-              </button>
-            )}
-          </aside>
-          {!result && !done && <BondPreview first={tray[0]} card={e.symbol} />}
+  const options = useRef<HTMLDetailsElement>(null);
+  const partner = tray[0] ? element(tray[0]) : null;
+
+  if (result && askFirst) {
+    return (
+      <div className={`discoverstage bleed matched ${swipeStyles.reveal}`}>
+        <div className="discovergrid">
+          <Predict tray={tray} onGuess={setGuess} />
         </div>
-        <section aria-label="Element deck" className="deckcol">
-          <div className="segmented" role="group" aria-label="Filter by category">
-            {filters.map(([f, label]) => (
-              <button
-                aria-pressed={f === filter}
-                key={f}
-                onClick={() => {
-                  setFilter(f);
-                  indexTo(0);
-                  setRound(0);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div
-            ref={board}
-            className="deck"
-            tabIndex={0}
-            aria-label="Element deck. Left arrow to pass, right arrow to bond, Enter for full profile."
-            onKeyDown={(ev) => {
-              if (ev.target !== ev.currentTarget || done || result) return;
-              if (["ArrowLeft", "ArrowRight", "Enter"].includes(ev.key))
-                ev.preventDefault();
-              if (ev.key === "ArrowLeft") pick(false);
-              if (ev.key === "ArrowRight") pick(true);
-              if (ev.key === "Enter") location.href = "/profile/" + e.symbol;
-            }}
-          >
-            {askFirst && result ? (
-              <Predict tray={tray} onGuess={setGuess} />
-            ) : result ? (
-              <MatchReveal
-                guess={guess}
-                tray={tray}
-                result={result}
-                href={href}
-                reduced={!!reduced}
-                onReset={reset}
-              />
-            ) : done ? (
-              <article className="match">
-                <h2>That’s everyone in this filter</h2>
-                <p>Shuffle the deck or try another category.</p>
-                <button
-                  className="primary"
-                  onClick={() => {
-                    indexTo(0);
-                    setRound(round + 1);
-                  }}
-                >
-                  Shuffle the deck
-                </button>
-              </article>
-            ) : (
-              <>
-                <div className="stack">
-                  <div className="peek deep" aria-hidden="true" />
-                  {upNext && upNext !== e && (
-                    <div className="peek" aria-hidden="true">
-                      <ProfileCard e={upNext} />
-                    </div>
-                  )}
-                  <AnimatePresence initial={false} custom={dir}>
-                    <motion.div
-                      key={e.symbol + index}
-                      className="cardlayer"
-                      custom={dir}
-                      initial={reduced ? false : { scale: 0.96, y: 10, opacity: 0.6 }}
-                      animate={{ scale: 1, y: 0, opacity: 1 }}
-                      exit={
-                        reduced
-                          ? { opacity: 0 }
-                          : { x: dir * 560, rotate: dir * 18, opacity: 0 }
-                      }
-                      transition={{
-                        default: { duration: 0.32, ease: [0.23, 1, 0.32, 1] },
-                        x: { type: "spring", stiffness: 240, damping: 30 },
-                        rotate: { type: "spring", stiffness: 240, damping: 30 },
+      </div>
+    );
+  }
+
+  if (result) {
+    const prediction = guessKinds.find(([kind]) => kind === guess)?.[1];
+    return (
+      <MatchCelebration
+        pair={[element(tray[0]), element(tray[1])]}
+        result={result}
+        href={href}
+        prediction={prediction ? { label: prediction, correct: guess === family(result.kind) } : undefined}
+        onKeepSwiping={() => {
+          reset();
+          requestAnimationFrame(() => board.current?.focus({ preventScroll: true }));
+        }}
+      />
+    );
+  }
+
+  if (done) {
+    return (
+      <RoundResults calls={calls} onPlayAgain={() => {
+        indexTo(0);
+        setRound((r) => (r + 1) % deck.length);
+        setTray(first ? [first.symbol] : []);
+        setCalls([]);
+        requestAnimationFrame(() => board.current?.focus({ preventScroll: true }));
+      }} />
+    );
+  }
+
+  return (
+    <div className={`${homeStyles.theme} ${swipeStyles.stage}`}>
+      <h1 className="visually-hidden">Swipe through element profiles</h1>
+      <section className={swipeStyles.deckFrame} aria-label="Element deck">
+        <div className={swipeStyles.progress}>
+          <aside className={swipeStyles.pair} aria-label="Your pair">
+            <details ref={options}>
+              <summary aria-label={partner ? `You’re ${partner.name}. Deck options` : "Your pair and deck options"}>
+                <span className={swipeStyles.partnerIcon} aria-hidden="true">
+                  {partner?.symbol ?? <Atom size={21} />}
+                </span>
+                {partner ? <span>You're <strong>{partner.name}</strong></span> : <strong>Your pair</strong>}
+                <ChevronDown className={swipeStyles.chevron} size={16} aria-hidden="true" />
+              </summary>
+              <div className={swipeStyles.options}>
+                <p>{partner ? "Choose a second element to test the bond." : "Bond with two profiles to build your pair."}</p>
+                <div className={swipeStyles.filters} role="group" aria-label="Filter by category">
+                  {filters.map(([f, label]) => (
+                    <button
+                      type="button"
+                      aria-pressed={f === filter}
+                      key={f}
+                      onClick={() => {
+                        setFilter(f);
+                        setCalls([]);
+                        indexTo(0);
+                        setRound(0);
+                        options.current?.removeAttribute("open");
+                        board.current?.focus({ preventScroll: true });
                       }}
                     >
-                      <SwipeCard e={e} onPick={pick} />
-                    </motion.div>
-                  </AnimatePresence>
+                      {label}
+                    </button>
+                  ))}
                 </div>
-                <div className="deckbuttons">
-                  <button
-                    className="round pass"
-                    aria-label={"Pass on " + e.name}
-                    onClick={() => pick(false)}
+                {partner && !done && <BondPreview first={partner.symbol} card={e.symbol} />}
+                {partner && <button type="button" onClick={() => setTray([])}>Clear pair</button>}
+                {superLikes > 0 && <p>Super likes this session: {superLikes}</p>}
+              </div>
+            </details>
+          </aside>
+          <span className={swipeStyles.position} aria-live="polite">
+            <span className="visually-hidden">Profile </span>
+            {Math.min(index + 1, deck.length)} / {deck.length}
+          </span>
+          <span className={swipeStyles.matchCount} aria-label={`Session matches: ${bondCount}`}>
+            <Heart aria-hidden="true" /> {bondCount}
+          </span>
+        </div>
+        <div
+          ref={board}
+          className={`deck ${swipeStyles.board}`}
+          tabIndex={0}
+          aria-label="Element deck. Left arrow to pass, right arrow to bond, Enter for full profile."
+          onKeyDown={(ev) => {
+            if (ev.target !== ev.currentTarget || done) return;
+            if (["ArrowLeft", "ArrowRight", "Enter"].includes(ev.key)) ev.preventDefault();
+            if (ev.key === "ArrowLeft") pick(false);
+            if (ev.key === "ArrowRight") pick(true);
+            if (ev.key === "Enter") location.href = "/profile/" + e.symbol;
+          }}
+        >
+            <>
+              <div className="stack">
+                <AnimatePresence initial={false} custom={dir}>
+                  <motion.div
+                    key={e.symbol + index}
+                    className="cardlayer"
+                    custom={dir}
+                    initial={reduced ? false : { scale: 0.96, y: 10, opacity: 0.6 }}
+                    animate={{ scale: 1, y: 0, opacity: 1 }}
+                    exit={reduced ? { opacity: 0 } : { x: dir * 560, rotate: dir * 18, opacity: 0 }}
+                    transition={{
+                      default: { duration: 0.32, ease: [0.23, 1, 0.32, 1] },
+                      x: { type: "spring", stiffness: 240, damping: 30 },
+                      rotate: { type: "spring", stiffness: 240, damping: 30 },
+                    }}
                   >
-                    <X size={26} />
+                    <SwipeCard e={e} onPick={pick} />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+              <div className={swipeStyles.actions}>
+                <p aria-live="polite">{partner ? `Would ${partner.name} bond with ${e.name}?` : `Would you bond with ${e.name}?`}</p>
+                <div className={swipeStyles.controls} role="group" aria-label="Swipe controls">
+                  <button type="button" aria-label={`Pass on ${e.name}`} onClick={() => pick(false)}>
+                    <X aria-hidden="true" />
                   </button>
-                  <Link className="secondary deckprofile" href={"/profile/" + e.symbol}>
-                    Full profile
-                  </Link>
-                  <button
-                    className="round bond"
-                    aria-label={"Bond with " + e.name}
-                    onClick={() => pick(true)}
-                  >
-                    <BondIcon size={30} />
+                  <button type="button" aria-label={`Super like ${e.name}`} onClick={() => {
+                    setSuperLikes((n) => n + 1);
+                    pick(true);
+                  }}>
+                    <Star aria-hidden="true" />
+                  </button>
+                  <button type="button" aria-label={`Bond with ${e.name}`} onClick={() => pick(true)}>
+                    <Heart aria-hidden="true" />
                   </button>
                 </div>
-              </>
-            )}
-          </div>
-        </section>
-      </div>
+              </div>
+            </>
+        </div>
+      </section>
     </div>
   );
 }
@@ -352,180 +351,6 @@ function Predict({ tray, onGuess }: { tray: string[]; onGuess: (g: string) => vo
         Skip to the reveal
       </button>
     </article>
-  );
-}
-function MatchReveal({
-  tray,
-  result,
-  href,
-  reduced,
-  onReset,
-  guess,
-}: {
-  guess: string | null;
-  tray: string[];
-  result: ReturnType<typeof classifyBond>;
-  href: string;
-  reduced: boolean;
-  onReset: () => void;
-}) {
-  const headline =
-    result.kind === "not-looking"
-      ? "Not looking right now"
-      : result.kind === "metallic"
-        ? "Group house match"
-        : "It’s a match";
-  const spring = { type: "spring" as const, duration: 0.6, bounce: 0.3 };
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-  const o = outcome(tray[0], tray[1], result.kind),
-    hasModel = !!o.model && o.status === "example";
-  const [morph, setMorph] = useState(reduced);
-  useEffect(() => {
-    if (!hasModel || reduced) return;
-    const t = setTimeout(() => setMorph(true), 1300);
-    return () => clearTimeout(t);
-  }, [hasModel, reduced]);
-  return (
-    <article className={"match takeover " + result.kind + (hasModel ? " hasmodel" : "")}>
-      {hasModel && morph ? (
-        <motion.div
-          className="matchmodel"
-          initial={reduced ? false : { opacity: 0, scale: 0.85 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ type: "spring", duration: 0.7, bounce: 0.2 }}
-        >
-          <Viewer3D
-            key={o.model!.id}
-            model={o.model!}
-            styles={o.model!.kind === "molecule"}
-            className="onstage"
-            label={"3D model of " + (o.formula ?? "the compound")}
-            pickHint={o.model!.kind === "lattice" && !o.model!.sea ? "Tap an ion to highlight its nearest neighbors." : undefined}
-            fallback={o.formula ? <span className="v3big"><Formula f={unsub(o.formula)} /></span> : null}
-          />
-        </motion.div>
-      ) : (
-      <div className={"matchrings k-" + result.kind} aria-hidden="true">
-        <motion.span
-          className={"mring " + element(tray[0]).category}
-          initial={reduced ? false : { x: -160, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={spring}
-        >
-          {tray[0]}
-        </motion.span>
-        <motion.span
-          className={"mring " + element(tray[1]).category}
-          initial={reduced ? false : { x: 160, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          transition={spring}
-        >
-          {tray[1]}
-        </motion.span>
-        <span className="bondzone" aria-hidden="true">
-          {result.kind === "ionic" && (
-            <motion.i
-              className="e"
-              initial={reduced ? false : { x: -90, scale: 0 }}
-              animate={{ x: 90, scale: 1 }}
-              transition={{ duration: 0.8, delay: reduced ? 0 : 0.45, ease: [0.23, 1, 0.32, 1] }}
-            />
-          )}
-          {result.kind.includes("covalent") &&
-            [0, 1].map((k) => (
-              <motion.i
-                key={k}
-                className="e"
-                initial={reduced ? false : { y: k ? 60 : -60, scale: 0 }}
-                animate={{ y: k ? 18 : -18, scale: 1 }}
-                transition={{ ...spring, delay: reduced ? 0 : 0.4 }}
-              />
-            ))}
-          {result.kind === "metallic" &&
-            [0, 1, 2, 3, 4].map((k) => (
-              <motion.i
-                key={k}
-                className="e sea"
-                initial={reduced ? false : { scale: 0 }}
-                animate={{ scale: 1, x: (k - 2) * 34, y: k % 2 ? 22 : -22 }}
-                transition={{ ...spring, delay: reduced ? 0 : 0.3 + k * 0.06 }}
-              />
-            ))}
-        </span>
-      </div>
-      )}
-      <div className="matchcopy">
-      <h2 ref={heading} tabIndex={-1}>{headline}</h2>
-      <p className="bondstamp" aria-hidden="true">{kinds[result.kind]}</p>
-      <p className="matchkind">
-        {element(tray[0]).name} + {element(tray[1]).name}: {kinds[result.kind]}
-        {result.deltaEN !== null && <> · ΔEN {result.deltaEN.toFixed(2)}</>}
-      </p>
-      {guess && guess !== "skip" && (
-        <p className={"verdict " + (guess === family(result.kind) ? "right" : "wrong")}>
-          {guess === family(result.kind)
-            ? "Your prediction was right."
-            : "Not this time: you predicted " + guessKinds.find(([k]) => k === guess)![1].toLowerCase() + "."}
-        </p>
-      )}
-      <p>
-        {result.kind === "ionic"
-          ? "One atom gives up electrons and the other takes them. The bond itself is the attraction between the ions that result."
-          : result.kind.includes("covalent")
-            ? "They share pairs of electrons between their nuclei" + (result.kind === "polar-covalent" ? ", pulled toward " + element(result.partialNegative ?? tray[1]).name + "." : " almost evenly.")
-            : result.kind === "metallic"
-              ? "Both metals give their valence electrons to a shared sea."
-              : "The noble gas already has a full outer shell."}
-      </p>
-      {result.grayZone && (
-        <p className="note">
-          Borderline: ΔEN alone would say polar covalent, but a metal with a nonmetal usually forms an ionic solid. The cutoffs are approximate.
-        </p>
-      )}
-      <div className="matchactions">
-        <Link className="primary" href={href}>
-          See how this bond works
-        </Link>
-        <button
-          className="textbutton"
-          onClick={() => {
-            onReset();
-            requestAnimationFrame(() => document.querySelector<HTMLElement>(".deck")?.focus());
-          }}
-        >
-          Keep swiping
-        </button>
-      </div>
-      </div>
-      <Outcome o={o} />
-    </article>
-  );
-}
-function Outcome({ o }: { o: ReturnType<typeof outcome> }) {
-  return (
-    <section className={"outcome " + o.status} aria-label="What they make">
-      <h3>
-        {o.status === "none"
-          ? "No compound"
-          : o.status === "several"
-            ? "More than one way this can go"
-            : "What they make"}
-      </h3>
-      {o.formula && (
-        <p className="outformula">
-          <span className="outbig">
-            <Formula f={unsub(o.formula)} />
-          </span>{" "}
-          {o.name}
-        </p>
-      )}
-      <div className="outtext">
-        {o.ratio && <p className="outratio">Ratio {o.ratio}</p>}
-        <p>{o.why}</p>
-        {o.others && <p className="outothers">{o.others}</p>}
-      </div>
-    </section>
   );
 }
 export function Calculator() {

@@ -159,7 +159,7 @@ export function Stories({ print = false }: { print?: boolean }) {
     </section>
   );
 }
-const sources = [
+export const sources = [
   [
     "“Unit 1 – Basic Bonding.”",
     "Class slides, “Ionic/Covalent Bonding Notes,” slides 2–11 and 21–22. Valence shells, ion signs, ionic and covalent bonding.",

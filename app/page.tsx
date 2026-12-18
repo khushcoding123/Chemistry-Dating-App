@@ -1,1 +1,1 @@
-export { Home as default } from "@/components/Identity";
+export { default } from "@/components/Home";
