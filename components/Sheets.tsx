@@ -1,4 +1,6 @@
 "use client";
+import { HeartCrack, Layers2 } from "lucide-react";
+import { MATCH_AT } from "@/lib/match";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { X, ChevronRight } from "lucide-react";
@@ -101,7 +103,7 @@ export function DateView({ a, b }: { a: string; b: string }) {
     B = el(b),
     model = c.date.model;
   return (
-    <div className="dateview">
+    <div className="dateview" data-feedback={c.score < MATCH_AT}>
       <div className="datehead">
         <PairMini a={A} b={B} size={56} />
         <h2>
@@ -110,21 +112,24 @@ export function DateView({ a, b }: { a: string; b: string }) {
         <ScorePill c={c} big />
         <Meter c={c} />
       </div>
+      {c.score < MATCH_AT && <aside className="whyfeedback"><HeartCrack aria-hidden="true" /><div>
+        <strong>Not a Match</strong><p>{c.kind === "metallic" ? "Metallic bonding can still occur." : "This pair falls below the game’s match threshold."}</p>
+      </div></aside>}
       <ul className="chips">
         <li>{c.bond}</li>
         {c.deltaEN !== null && <li>Pull gap ΔEN {c.deltaEN.toFixed(2)}</li>}
       </ul>
-      <h3>They make</h3>
-      <Makes c={c} />
-      <h3>Why</h3>
+      <div className="datechem"><section><h3>They Make</h3><Makes c={c} /></section>
+      <section><h3>{c.score < MATCH_AT ? "Why They Missed the Match" : "Why It Works"}</h3>
       <ul className="bullets">
         {c.reasons.map((r) => (
           <li key={r}>{r}</li>
         ))}
-      </ul>
+        {c.kind === "metallic" && <li>The pure-copper lattice illustrates metallic bonding and does not establish an alloy structure for this pair.</li>}
+      </ul></section></div>
       {model && (
-        <>
-          <h3>See it in 3D</h3>
+        <section className="date3d">
+          <h3><Layers2 aria-hidden="true" /> See It in 3D</h3>
           <Viewer3D
             model={model}
             label={`3D model: ${c.kind === "metallic" ? "metal lattice (copper shown)" : (c.date.name ?? c.date.formula ?? "compound")}`}
@@ -132,7 +137,7 @@ export function DateView({ a, b }: { a: string; b: string }) {
             fallback={<span className="v3big">{c.kind === "metallic" ? "Cu" : (c.date.formula ?? "")}</span>}
             styles={model.kind === "molecule"}
           />
-        </>
+        </section>
       )}
     </div>
   );

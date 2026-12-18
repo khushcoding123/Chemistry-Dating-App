@@ -3,8 +3,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Heart } from "lucide-react";
 import { elements, type ElementProfile } from "@/data/elements";
-import { compat, TIERS } from "@/lib/match";
+import { compat, MATCH_AT, TIERS } from "@/lib/match";
 import { useStored, type SavedMatch } from "@/lib/store";
+import { HeartOrbit } from "./HeartOrbit";
+import { LessonDiagram } from "./LessonDiagram";
 import { Mini, PairMini } from "./Avatar";
 import { Sheet, DateView, ProfileView, ScorePill, el } from "./Sheets";
 
@@ -117,7 +119,7 @@ const lessons: { title: string; term: string; points: string[]; try: [string, st
   {
     title: "Everyone wants a full shell",
     term: "Octet rule",
-    points: ["Most atoms want 8 outer electrons", "Hydrogen and helium want 2", "Noble gases already have it: not looking"],
+    points: ["Many main-group atoms are stable with eight valence electrons", "Hydrogen and helium fill their first shell with two electrons", "Noble gases already have it: not looking"],
     try: ["Na", "Ne"],
   },
   {
@@ -135,7 +137,7 @@ const lessons: { title: string; term: string; points: string[]; try: [string, st
   {
     title: "Who pulls harder?",
     term: "Electronegativity (χ)",
-    points: ["Gap 0–0.4: even share (nonpolar)", "Gap 0.4–1.7: uneven share (polar)", "Gap over 1.7: electrons move (ionic)"],
+    points: ["Gap 0–0.4: even share (nonpolar)", "Gap above 0.4 through 1.7: uneven sharing (polar)", "Gap over 1.7: electrons move (ionic)"],
     try: ["H", "Cl"],
   },
   {
@@ -162,20 +164,23 @@ const sources = [
 export function Learn() {
   const [open, sheet] = useDate();
   return (
-    <div className="page">
-      <h1>How dating works here</h1>
+    <div className="page learnpage">
+      <header className="learnhero"><HeartOrbit /><p className="eyebrow">Learn the chemistry</p><h1>How Dating Works Here</h1><p>A quick guide to how elements bond and form compounds.</p></header>
       <ol className="lessons">
-        {lessons.map((l) => (
+        {lessons.map((l, i) => (
           <li key={l.title} className="lesson">
             <h2>
               {l.title}
               <small>{l.term}</small>
             </h2>
+            <div className="lessonbody">
             <ul className="bullets">
               {l.points.map((p) => (
                 <li key={p}>{p}</li>
               ))}
             </ul>
+            <LessonDiagram chapter={[0, 1, 2, 4, 3, 5][i]} />
+            </div>
             <button className="trybtn" onClick={() => open(l.try)}>
               <PairMini a={el(l.try[0])} b={el(l.try[1])} size={28} />
               Try {l.try[0]} + {l.try[1]}
@@ -183,7 +188,7 @@ export function Learn() {
             </button>
           </li>
         ))}
-        <li className="lesson">
+        <li className="lesson scoring">
           <h2>
             How scores work
             <small>Chemistry score</small>
@@ -198,7 +203,8 @@ export function Learn() {
             ))}
           </ul>
           <ul className="bullets">
-            <li>75% or more counts as a match</li>
+            <li>{MATCH_AT}% or more counts as a match.</li>
+            <li>Electronegativity cutoffs are approximate guidelines.</li>
             <li>Built from the pull gap and electron fit</li>
           </ul>
         </li>

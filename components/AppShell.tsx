@@ -1,25 +1,18 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Heart, MessageCircleHeart, Users, Lightbulb } from "lucide-react";
+import { Atom, BookOpen, Flame, Heart, UserRound } from "lucide-react";
 import { useStored, type SavedMatch } from "@/lib/store";
 
 const tabs = [
-  { href: "/", label: "Swipe", Icon: Heart },
-  { href: "/matches/", label: "Matches", Icon: MessageCircleHeart },
-  { href: "/elements/", label: "Profiles", Icon: Users },
-  { href: "/learn/", label: "Learn", Icon: Lightbulb },
+  { href: "/", label: "Swipe", Icon: Flame },
+  { href: "/matches/", label: "Matches", Icon: Heart },
+  { href: "/elements/", label: "Profiles", Icon: UserRound },
+  { href: "/learn/", label: "Learn", Icon: BookOpen },
 ];
 
 export function Logo() {
-  return (
-    <svg viewBox="0 0 40 28" width="40" height="28" aria-hidden="true" className="logo">
-      <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" strokeWidth="3.5" />
-      <circle cx="26" cy="14" r="11" fill="none" stroke="currentColor" strokeWidth="3.5" />
-      <circle cx="20" cy="9.5" r="2.6" fill="currentColor" />
-      <circle cx="20" cy="18.5" r="2.6" fill="currentColor" />
-    </svg>
-  );
+  return <Atom size={42} strokeWidth={1.35} aria-hidden="true" className="logo" />;
 }
 
 function Tabs({ where }: { where: "top" | "bottom" }) {

@@ -17,39 +17,26 @@ export const bg = (f: Family) => {
   return `linear-gradient(155deg, ${a}, ${b})`;
 };
 
-/** Bohr-style portrait: nucleus, one ring per shell, outer (valence) electrons as dots. */
-export function AtomArt({ e }: { e: ElementProfile }) {
-  const n = e.shells.length,
-    inner = 46,
-    outer = 128,
-    step = n > 1 ? (outer - inner) / (n - 1) : 0,
-    out = e.shells[n - 1];
+/** Simplified shell diagram. Dots represent electron counts, not paths. */
+export function AtomArt({ e, portrait = false }: { e: ElementProfile; portrait?: boolean }) {
+  const n = e.shells.length;
   return (
-    <svg viewBox="0 0 300 300" className="atomart" aria-hidden="true">
-      {e.shells.map((_, i) => {
-        const r = inner + step * i;
+    <svg viewBox="0 0 300 300" className="atomart" role="img"
+      aria-label={`${e.name} electron shells from inner to outer: ${e.shells.join(", ")}`}>
+      {e.shells.map((count, i) => {
+        const r = 121 - (n - i - 1) * (n > 2 ? 23 : 47);
         return (
-          <circle
-            key={i}
-            cx="150"
-            cy="150"
-            r={r}
-            fill="none"
-            stroke="#fff"
-            strokeOpacity={i === n - 1 ? 0.95 : 0.4}
-            strokeWidth={i === n - 1 ? 3 : 2}
-          />
+          <g key={i} data-shell={i + 1}>
+            <circle cx="150" cy="150" r={r} fill="none" stroke="#effaff" strokeOpacity={i === n - 1 ? 1 : .66} strokeWidth="1.8" />
+            {Array.from({ length: count }, (_, j) => {
+              const a = -Math.PI / 2 + j * 2 * Math.PI / count - (n > 2 ? i * .22 : 0);
+              return <circle key={j} data-electron="" cx={150 + r * Math.cos(a)} cy={150 + r * Math.sin(a)} r={n > 2 ? 4.3 : 8} fill="#fffaf7" />;
+            })}
+          </g>
         );
       })}
-      {Array.from({ length: out }, (_, i) => {
-        const r = inner + step * (n - 1),
-          a = -Math.PI / 2 + (i * 2 * Math.PI) / out;
-        return <circle key={i} cx={150 + r * Math.cos(a)} cy={150 + r * Math.sin(a)} r="9" fill="#fff" />;
-      })}
-      <circle cx="150" cy="150" r="34" fill="#fff" />
-      <text x="150" y="151" textAnchor="middle" dominantBaseline="central" className="atomsym">
-        {e.symbol}
-      </text>
+      <circle cx="150" cy="150" r={portrait ? 26 : n > 2 ? 26 : 43} fill={portrait ? "#e79aa9" : "#fffaf7"} />
+      {!portrait && <text x="150" y="151" textAnchor="middle" dominantBaseline="central" className="atomsym">{e.symbol}</text>}
     </svg>
   );
 }

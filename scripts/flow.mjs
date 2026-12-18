@@ -11,6 +11,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.goto(base + "/", { waitUntil: "networkidle" });
   await p.screenshot({ path: `${out}/flow-picker-${w}.png` });
   await p.getByRole("button", { name: /^Sodium/ }).click();
+  await p.getByRole("button", { name: "Start Matching" }).click();
   await p.waitForSelector(".pcard");
   let pops = 0, shotPop = false;
   for (let i = 0; i < 10; i++) {

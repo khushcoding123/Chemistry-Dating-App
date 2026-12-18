@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, useReducedMotion } from "motion/react";
-import { Heart, X, Star, Info, Shuffle, RotateCcw } from "lucide-react";
+import { Heart, HeartCrack, X, Star, Info, Shuffle, RotateCcw, ArrowRight, Search } from "lucide-react";
 import { elements, familyName, type ElementProfile } from "@/data/elements";
 import { compat, rankFor, MATCH_AT } from "@/lib/match";
 import { useStored, addMatch, type SavedMatch } from "@/lib/store";
 import { AtomArt, Mini, bg } from "./Avatar";
+import { HeartOrbit } from "./HeartOrbit";
 import { Sheet, DateView, ProfileView, ScorePill, Meter, Makes, el } from "./Sheets";
 
 type Pick = "like" | "nope" | "super";
@@ -24,9 +25,9 @@ function shuffle<T>(a: T[]) {
 export function ProfileCard({ e, onInfo }: { e: ElementProfile; onInfo?: () => void }) {
   return (
     <article className="pcard" aria-label={`${e.name}, ${e.vibe}`}>
-      <div className="pphoto" style={{ background: bg(e.family) }}>
+      <div className="pphoto">
         <AtomArt e={e} />
-        <span className="pfam">{familyName[e.family]}</span>
+        <span className="pfam">{e.name}</span>
         {onInfo && (
           <button
             className="infobtn"
@@ -103,45 +104,64 @@ function SwipeCard({
 }
 
 function Picker({ onPick }: { onPick: (s: string) => void }) {
+  const [selected, setSelected] = useState("H");
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
   const choices = elements.filter((e) => e.category !== "noble-gas");
+  const profile = el(selected);
+  const playable = profile.category !== "noble-gas";
+  const visible = elements.filter((e) => {
+    const category = filter === "all" || e.category === filter || (filter === "nonmetal" && e.category === "noble-gas");
+    const query = search.trim().toLowerCase();
+    return category && (e.name.toLowerCase().includes(query) || e.symbol.toLowerCase().startsWith(query) || String(e.z) === query);
+  });
   return (
     <div className="page picker">
-      <h1>Who are you tonight?</h1>
-      <p className="lede">Pick an element. Swipe right on anyone it would bond with.</p>
-      <ul className="howto" aria-label="How to play">
-        <li>
-          <span className="hdot like">
-            <Heart size={16} />
-          </span>
-          Right: you’d bond
-        </li>
-        <li>
-          <span className="hdot nope">
-            <X size={16} />
-          </span>
-          Left: no spark
-        </li>
-        <li>
-          <span className="hdot super">
-            <Star size={16} />
-          </span>
-          Super like: your #1
-        </li>
-      </ul>
-      <button className="btn primary" onClick={() => onPick(choices[Math.floor(Math.random() * choices.length)].symbol)}>
-        <Shuffle size={18} aria-hidden="true" /> Surprise me
-      </button>
-      <ul className="pickgrid" aria-label="Elements">
-        {choices.map((e) => (
-          <li key={e.symbol}>
-            <button className="picktile" onClick={() => onPick(e.symbol)}>
-              <Mini e={e} size={52} />
-              <span className="ptname">{e.name}</span>
-              <small>{e.vibe}</small>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <header className="pickerintro">
+        <HeartOrbit />
+        <p className="eyebrow">The element dating app</p>
+        <h1>Find your<br />chemistry.</h1>
+        <p className="lede">Choose an element, explore their profile, and see who you bond with.</p>
+        <div className="btnrow pickeractions">
+          <button className="btn primary" disabled={!playable} onClick={() => onPick(selected)}>Start Matching <ArrowRight size={18} /></button>
+          <button className="btn" onClick={() => onPick(choices[Math.floor(Math.random() * choices.length)].symbol)}>
+            <Shuffle size={18} aria-hidden="true" /> Surprise Me
+          </button>
+        </div>
+      </header>
+      <section className="pickerbrowse" aria-label="Browse elements">
+        <div className="pickerfilters">
+          <div role="group" aria-label="Filter by category">
+            {[["all", "All Elements"], ["metal", "Metals"], ["nonmetal", "Nonmetals"], ["metalloid", "Metalloids"]].map(([value, label]) => (
+              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+            ))}
+          </div>
+          <label><Search size={17} aria-hidden="true" /><input type="search" aria-label="Search elements" placeholder="Search an element…" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        </div>
+        <ul className="pickgrid" aria-label="Elements">
+          {visible.map((e) => (
+            <li key={e.symbol}>
+              <button className="picktile" aria-label={e.name} aria-pressed={selected === e.symbol} onClick={() => setSelected(e.symbol)}>
+                <small>{e.z}</small><b>{e.symbol}</b><span className="ptname">{e.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {visible.length === 0 && <p role="status">No elements match your search.</p>}
+      </section>
+      <aside className="pickerprofile" aria-label={`Selected profile: ${profile.name}`}>
+        <div className="pickerportrait">
+          <div><span>{profile.z}</span><b>{profile.symbol}</b><h2>{profile.name}</h2><p>{profile.vibe}</p></div>
+          <AtomArt e={profile} portrait />
+        </div>
+        <p>{profile.bio}</p>
+        <dl><div><dt>Valence electrons</dt><dd>{profile.valence ?? "Varies"}</dd></div>
+          <div><dt>Electronegativity</dt><dd>{profile.en?.toFixed(2) ?? "—"}</dd></div></dl>
+        <section><h3>About Me</h3><p>{familyName[profile.family]}</p>
+          {profile.symbol === "H" && <p>Hydrogen reaches a stable duet with two electrons in its first shell.</p>}
+          {!playable && <p>Noble gases are available to explore in Profiles.</p>}
+        </section>
+      </aside>
     </div>
   );
 }
@@ -256,18 +276,19 @@ export function Game() {
       <Sheet open={!!pop} onClose={() => setPop(null)} label="It’s a match" className="matchpop">
         {pop && popC && (
           <div className="mp">
-            <p className="mptitle">It’s a match!</p>
+            <p className="mptitle">It’s a Match!</p>
+            <p className="mpnames">You and {el(pop.sym).name} have chemistry!</p>
             <div className="mppair">
               <span className="mpphoto" style={{ background: bg(M.family) }}>
-                <AtomArt e={M} />
+                <strong>{M.symbol}</strong><AtomArt e={M} portrait /><small>{M.vibe}</small>
               </span>
               <span className="mpphoto" style={{ background: bg(el(pop.sym).family) }}>
-                <AtomArt e={el(pop.sym)} />
+                <strong>{pop.sym}</strong><AtomArt e={el(pop.sym)} portrait /><small>{el(pop.sym).vibe}</small>
               </span>
+              <Heart className="mpheart" aria-hidden="true" />
+              <Heart className="mpspark mpspark-left" aria-hidden="true" />
+              <Heart className="mpspark mpspark-right" aria-hidden="true" />
             </div>
-            <p className="mpnames">
-              {M.name} + {el(pop.sym).name}
-            </p>
             <ScorePill c={popC} big />
             <Meter c={popC} />
             <Makes c={popC} />
@@ -311,7 +332,8 @@ export function Game() {
     };
     return (
       <div className="page results">
-        <h1>Round over</h1>
+        <HeartOrbit />
+        <h1>Round Over <Heart className="roundheart" aria-hidden="true" /></h1>
         <p className="bigscore">
           <b>{correct}</b>/{deck.length} good calls
           {bonus > 0 && <span className="bonus">+2 super like</span>}
@@ -323,19 +345,15 @@ export function Game() {
             <Mini e={el(best.b)} size={48} />
             <span className="bdname">
               {el(best.b).name}
-              <small>{best.date.formula ?? best.bond}</small>
+              <small>{best.bond}{best.date.formula && ` · ${best.date.formula}`}</small>
             </span>
             <ScorePill c={best} />
           </span>
         </button>
-        <h2>Your matches</h2>
+        <h2><Heart aria-hidden="true" /> Your Matches</h2>
         {mine.length ? <ul className="chiprow">{mine.map((r) => chip(r.sym))}</ul> : <p className="muted">None this round.</p>}
-        {missed.length > 0 && (
-          <>
-            <h2>Missed connections</h2>
-            <ul className="chiprow">{missed.map((r) => chip(r.sym))}</ul>
-          </>
-        )}
+        <h2><HeartCrack aria-hidden="true" /> Missed Connections</h2>
+        {missed.length ? <ul className="chiprow">{missed.map((r) => chip(r.sym))}</ul> : <p className="muted">None this round.</p>}
         <div className="btnrow">
           <button className="btn primary" onClick={() => newRound(me)}>
             <RotateCcw size={18} aria-hidden="true" /> Play again
